@@ -34,14 +34,20 @@ load kioto::log
 load kioto::cli
 load kioto::crypto
 
+// ── version() ──────────────────────────────────────────────────────────
+// The version this package declares. A consumer that checks the version of
+// the library it links against reads it from here.
+pub fn version: () :str {
+    return "3.1.1"
+}
+
 // ── status() ──────────────────────────────────────────────────────────
-// Returns a phpinfo-style console report of the library: name, version,
-// build profile, runtime tier, exported modules, and configuration.
-// Intended for `use dasu(kioto::status())` or direct `use kioto::status()`
-// to inspect what a loaded library provides.
+// The version of the library and one entry point per namespace, with a
+// one-line help for each. Intended for `use dasu(kioto::status())` or direct
+// `use kioto::status()` to see what the loaded library offers.
 pub fn status: () :str {
     // One literal with explicit \n escapes. Mire strings cannot span source
     // lines, and a long `report + ...` chain is mis-compiled by the current
     // optimizer, so this is the form that survives both.
-    return "════════════════════════════════════════════════════════════════\nLibrary:      kioto\nVersion:      3.1.1\nStatus:       beta (active)\nABI:          mire >=0.15.0, abi 1\nDescription:  Kioto is the Avenys/Mire standard library\nRuntime:      Mire / Avenys (minimal tier)\nRegistry:     mor\nNamespaces:\n  kioto::strings  UTF-8 strings and formatting\n  kioto::time     clocks, sleep, formatting\n  kioto::fs       filesystem and paths\n  kioto::env      process environment\n  kioto::proc     processes, shell, exit status\n  kioto::async    tasks and spawning\n  kioto::mem      memory statistics\n  kioto::cpu      CPU information\n  kioto::math     scalar math, lists, random, sequences\n  kioto::net      TCP/UDP sockets and listeners\n  kioto::log      structured logging\n  kioto::cli      argument parsing and terminal output\n  kioto::crypto   hashes, HMAC, Ed25519\nExports:      strings, time, fs, env, proc, async, mem, cpu, math, net, log, cli, crypto\nDependencies: mire\nKnown limits: math complex/decimal/hyperbolic/special are not exported yet\n════════════════════════════════════════════════════════════════\n"
+    return "Library: kioto\nVersion: 3.1.1\nEntry points:\n  kioto::strings::len          length of a string in bytes\n  kioto::time::now::ms         milliseconds since the Unix epoch\n  kioto::fs::read              read a file\n  kioto::env::var              read an environment variable\n  kioto::proc::shell           run a command and capture its output\n  kioto::async::spawn          run a command in the background\n  kioto::mem::total            bytes of memory in use\n  kioto::cpu::count            number of CPUs\n  kioto::math::power::sqrt     square root of a number\n  kioto::net::socket::connect::tcp connect to a TCP socket\n  kioto::log::info             write an informational line to the log\n  kioto::cli::parse            parse the arguments of the program\n  kioto::crypto::hash::sha256  sha-256 of a message, in hex\n"
 }

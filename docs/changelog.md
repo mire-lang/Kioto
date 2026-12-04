@@ -3,6 +3,9 @@
 ## [3.1.1] - 2026-12-04
 
 ### Changed
+- **The status report is the version and the entry points.** `kioto::status()`
+  answers with the version and one entry point per namespace, with a one-line
+  help for each; `kioto::version()` returns the version on its own.
 - **The platform calls come from `mire::pal`.** The modules that still named
   runtime platform symbols now reach the categories of the standard library's
   platform layer.
