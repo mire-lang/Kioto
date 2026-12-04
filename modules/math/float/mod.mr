@@ -21,7 +21,7 @@
 // the right trade for a tier whose job is to be correct and dependency-free.
 //
 // Two names in here are compiler builtins: abs, floor, ceil, round, sqrt and
-// pow are rewritten to PAL externs when called bare, so the internal callers go
+// pow are rewritten to the runtime's own helpers when called bare, so the internal callers go
 // through magnitude_f64 and the public ones are only reached as
 // math::float::abs. See the note on magnitude_f64.
 //

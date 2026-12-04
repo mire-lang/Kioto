@@ -1,5 +1,5 @@
 module net
-// Network PAL bindings
+// Network platform bindings
 load kioto::net::_externs
 
 // A connected socket. Closed with net::socket::close.

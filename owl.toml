@@ -26,7 +26,28 @@ mire = { path = "~/.owl/libs/mire" }
 
 [security]
 mode = "strict"
-externs = ["pal_*", "rt_list_*", "rt_lists_*", "rt_vecs_*", "rt_dict*", "rt_map*", "rt_string*", "rt_i64_to_string", "rt_f64_to_string", "rt_bool_to_string", "rt_managed_*"]
+externs = [
+  # The platform layer (`mire::pal`) is compiled into every program that uses
+  # it, so the C calls it makes are part of this package's own surface.
+  "accept", "accept4", "access", "bind", "chdir", "chmod", "clock_gettime",
+  "close", "closedir", "connect", "dup", "dup2", "__errno_location", "execvp",
+  "_exit", "exit", "fdopendir", "fork", "free", "freeaddrinfo", "getaddrinfo",
+  "getcwd", "getenv", "geteuid", "getpid", "getrandom", "isatty", "kill",
+  "listen", "lseek", "malloc", "memcpy", "memset", "mkdir", "mmap", "munmap",
+  "nanosleep", "open", "openat", "opendir", "pipe", "poll", "pthread_join",
+  "read", "readdir", "realloc", "realpath", "recv", "recvfrom", "rename",
+  "rmdir", "send", "sendto", "setsockopt", "socket", "unlink", "unlinkat",
+  "waitpid", "write",
+  # libsodium, for the digests and the Ed25519 signatures.
+  "crypto_hash_sha256", "crypto_hash_sha512", "crypto_sign_detached",
+  "crypto_sign_keypair", "crypto_sign_verify_detached", "sodium_init",
+  # The runtime this package is built against.
+  "rt_bool_to_string", "rt_f64_to_i64", "rt_f64_to_string", "rt_get_args",
+  "rt_i64_to_string", "rt_math_sqrt", "rt_managed_*", "rt_ptr_add",
+  "rt_read_u64", "rt_read_u8", "rt_startup_cwd", "rt_str_from_byte",
+  "rt_string*", "rt_vecs_*", "rt_write_u64", "rt_write_u8",
+  "rt_dict*", "rt_list_*", "rt_lists_*", "rt_map*",
+]
 extern-libs = ["c"]
 macros = ["assert", "assert_eq", "assert_ne", "dbg", "trace_i64"]
 

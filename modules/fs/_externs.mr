@@ -1,48 +1,71 @@
 module _externs
-// Filesystem C runtime and PAL
+// Filesystem platform layer and the runtime string helpers.
+//
+// The platform calls live in `mire::pal`; the names kept here are the ones
+// the rest of this package used before the platform layer moved, so the
+// filesystem module reads the same. The runtime helpers at the bottom are
+// still C symbols: they are the managed-string and vector primitives, not
+// platform calls.
+//
+// The filesystem category is reached under its `pal_fs` name and not under
+// `fs`: this package has an `fs` module of its own, and a category and a
+// module of the same name would put two different `fs::write` declarations
+// under one name in the same program.
 
-extern fn rt_pal_root_open: (path :&str) :i64 lib "c"
-extern fn rt_pal_root_close: (root :i64) lib "c"
-extern fn rt_pal_file_open: (root :i64, path :&str, flags :i32) :i64 lib "c"
-extern fn rt_pal_file_read: (file :i64, buf :&mut str, len :i64) :i64 lib "c"
-extern fn rt_pal_file_write: (file :i64, data :&str, len :i64) :i64 lib "c"
-extern fn rt_pal_file_seek: (file :i64, offset :i64, whence :i32) :i64 lib "c"
-extern fn rt_pal_file_size: (file :i64) :i64 lib "c"
-extern fn rt_pal_file_close: (file :i64) lib "c"
-extern fn rt_pal_dir_open: (root :i64, path :&str) :i64 lib "c"
-extern fn rt_pal_dir_next_name: (dir :i64, out :&mut str, cap :i64) :i64 lib "c"
-extern fn rt_pal_dir_close: (dir :i64) lib "c"
+load mire::pal::pal_root
+load mire::pal::pal_file
+load mire::pal::pal_dir
+load mire::pal::pal_fs
+load mire::pal::sbx
+load mire::pal::pal_err
 
-extern fn pal_fs_exists: (path :&str) :bool lib "c"
-extern fn pal_fs_mkdir: (path :&str) :bool lib "c"
-extern fn pal_fs_rmdir: (path :&str) :bool lib "c"
-extern fn pal_fs_unlink: (path :&str) :bool lib "c"
-extern fn pal_fs_remove: (path :&str) :bool lib "c"
-extern fn pal_fs_is_file: (path :&str) :bool lib "c"
-extern fn pal_fs_chmod: (path :&str, mode :&str) :bool lib "c"
-extern fn rt_pal_root_remove: (root :i64, path :&str) :bool lib "c"
-extern fn pal_last_error: () :i64 lib "c"
+pub fn rt_pal_root_open: (path :&str) :i64 { return mire::pal::pal_root::open(path) }
+pub fn rt_pal_root_close: (root :i64) { mire::pal::pal_root::close(root) }
+pub fn rt_pal_root_remove: (root :i64, path :&str) :bool { return mire::pal::pal_root::remove(root, path) }
 
-// ── Sandbox policy ──
-// The gate lives in the PAL, not here, so a program that declares its own
-// extern to the same symbols hits the same check. See pal/core/pal_sandbox.c.
-// The scalar entry points are called on the PAL directly. The three that
-// return :str go through rt_ bridges, because the compiler treats a
-// pal_-prefixed str return as an owned malloc'd buffer and would free these
-// borrowed pointers. See helpers.c for the full explanation.
-extern fn pal_sbx_set_root: (root :&str) lib "c"
-extern fn rt_sbx_get_root: () :str lib "c"
-// Authorises the tool's own home as a second writable subtree. See fs::owl.
-extern fn rt_sbx_set_tool_home: (path :&str) lib "c"
-extern fn rt_sbx_get_tool_home: () :str lib "c"
-extern fn pal_sbx_set_unsafe: (depth :i64) :bool lib "c"
-extern fn pal_sbx_unsafe_depth: () :i64 lib "c"
-extern fn pal_sbx_permit: (path :&str) :bool lib "c"
-extern fn pal_sbx_reason: () :i64 lib "c"
-extern fn rt_sbx_reason_text: () :str lib "c"
-extern fn rt_sbx_detail: () :str lib "c"
+pub fn rt_pal_file_open: (root :i64, path :&str, flags :i32) :i64 {
+    return mire::pal::pal_file::open(root, path, flags)
+}
+pub fn rt_pal_file_read: (file :i64, buf :&mut str, len :i64) :i64 {
+    return mire::pal::pal_file::read(file, buf, len)
+}
+pub fn rt_pal_file_write: (file :i64, data :&str, len :i64) :i64 {
+    return mire::pal::pal_file::write(file, data, len)
+}
+pub fn rt_pal_file_seek: (file :i64, offset :i64, whence :i32) :i64 {
+    return mire::pal::pal_file::seek(file, offset, whence)
+}
+pub fn rt_pal_file_size: (file :i64) :i64 { return mire::pal::pal_file::size(file) }
+pub fn rt_pal_file_close: (file :i64) { mire::pal::pal_file::close(file) }
 
-extern fn rt_fs_read_bytes: (path :&str) :str lib "c"
+pub fn rt_pal_dir_open: (root :i64, path :&str) :i64 { return mire::pal::pal_dir::open(root, path) }
+pub fn rt_pal_dir_next_name: (dir :i64, out :&mut str, cap :i64) :i64 {
+    return mire::pal::pal_dir::next_name(dir, out, cap)
+}
+pub fn rt_pal_dir_close: (dir :i64) { mire::pal::pal_dir::close(dir) }
+
+pub fn pal_fs_exists: (path :&str) :bool { return mire::pal::pal_fs::exists(path) }
+pub fn pal_fs_mkdir: (path :&str) :bool { return mire::pal::pal_fs::mkdir(path) }
+pub fn pal_fs_rmdir: (path :&str) :bool { return mire::pal::pal_fs::rmdir(path) }
+pub fn pal_fs_unlink: (path :&str) :bool { return mire::pal::pal_fs::unlink(path) }
+pub fn pal_fs_remove: (path :&str) :bool { return mire::pal::pal_fs::remove(path) }
+pub fn pal_fs_is_file: (path :&str) :bool { return mire::pal::pal_fs::is_file(path) }
+pub fn pal_fs_chmod: (path :&str, mode :&str) :bool { return mire::pal::pal_fs::chmod(path, mode) }
+pub fn pal_last_error: () :i64 { return mire::pal::pal_err::last() }
+
+pub fn rt_sbx_get_root: () :str { return mire::pal::sbx::root() }
+pub fn rt_sbx_set_tool_home: (path :&str) { mire::pal::sbx::set_tool_home(path) }
+pub fn rt_sbx_get_tool_home: () :str { return mire::pal::sbx::tool_home() }
+pub fn pal_sbx_set_root: (root :&str) { mire::pal::sbx::set_root(root) }
+pub fn pal_sbx_set_unsafe: (depth :i64) :bool { return mire::pal::sbx::set_unsafe(depth) }
+pub fn pal_sbx_unsafe_depth: () :i64 { return mire::pal::sbx::unsafe_depth() }
+pub fn pal_sbx_permit: (path :&str) :bool { return mire::pal::sbx::permit(path) }
+pub fn pal_sbx_reason: () :i64 { return mire::pal::sbx::reason() }
+pub fn rt_sbx_reason_text: () :str { return mire::pal::sbx::reason_text() }
+pub fn rt_sbx_detail: () :str { return mire::pal::sbx::detail() }
+
+pub fn rt_fs_read_bytes: (path :&str) :str { return mire::pal::pal_fs::read_text(path) }
+
 extern fn rt_vecs_push_ptr: (list :vec[str], value :str) :vec[str] lib "c"
 extern fn rt_strings_char_at: (s :&str, i :i64) :i64 lib "c"
 extern fn rt_strings_substr: (s :&str, start :i64, len :i64) :str lib "c"

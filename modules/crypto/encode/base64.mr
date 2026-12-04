@@ -2,8 +2,7 @@ module base64
 
 load mire::vec
 load kioto::strings
-
-extern fn rt_crypto_base64_file: (path :&str) :str lib "c"
+load mire::pal::pal_fs
 
 fn ALPHABET: () :str {
     return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -81,5 +80,14 @@ fn decode_is_pad: (s :&str, pos :i64, slen :i64) :bool {
    verification bindings. Returns "" when the file cannot be read. !/
 // The whole file base64-encoded, for handing binary over a text channel.
 pub fn encode_file: (path :&str) :str {
-    return rt_crypto_base64_file(path)
+    set content = mire::pal::pal_fs::read_file(path) :str mut
+    set n = strings::len(content) :i64 mut
+    if n <= 0 { return "" }
+    set raw = [] :vec[i64] mut
+    set i = 0 :i64 mut
+    while i < n {
+        set raw = vec::push::i64(raw, strings::char_at(content, i) & 0xFF)
+        set i += 1
+    }
+    return base64::encode(raw)
 }

@@ -18,7 +18,7 @@ load mire::vec
 
 // Magnitude of a value. abs, floor, ceil, round, sqrt and pow are compiler
 // builtins, so a bare call to any of those names inside a module is rewritten
-// to a PAL extern instead of reaching this module's own definition. The
+// to the runtime's own helper instead of reaching this module's own definition. The
 // internal work therefore goes through magnitude_i64, and the public abs below
 // is only ever reached namespaced as math::int::abs.
 //

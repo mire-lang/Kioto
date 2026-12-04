@@ -1,8 +1,13 @@
 module _externs
-// Crypto C runtime
+// Crypto hashing, through the Mire platform layer.
+//
+// The hex helpers here are the digests the rest of the package calls; the
+// implementation is the platform layer's hash category, which reaches
+// libsodium through its own externs.
 
-extern fn rt_crypto_byte_at: (s :&str, idx :i64) :i64 lib "c"
-extern fn rt_crypto_sha256_hex: (s :&str) :str lib "c"
-extern fn rt_crypto_sha512_hex: (s :&str) :str lib "c"
-extern fn rt_crypto_sha256_file_hex: (path :&str) :str lib "c"
-extern fn rt_crypto_sha512_file_hex: (path :&str) :str lib "c"
+load mire::pal::pal_hash
+
+pub fn rt_crypto_sha256_hex: (s :&str) :str { return mire::pal::pal_hash::sha256_hex(s) }
+pub fn rt_crypto_sha512_hex: (s :&str) :str { return mire::pal::pal_hash::sha512_hex(s) }
+pub fn rt_crypto_sha256_file_hex: (path :&str) :str { return mire::pal::pal_hash::sha256_file_hex(path) }
+pub fn rt_crypto_sha512_file_hex: (path :&str) :str { return mire::pal::pal_hash::sha512_file_hex(path) }

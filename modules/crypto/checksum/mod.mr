@@ -2,28 +2,26 @@ module checksum
 
 load kioto::fs
 load kioto::strings
+load kioto::crypto::hash
 load mire::vec
 
-extern fn rt_crypto_sha512_file_hex: (path :&str) :str lib "c"
-extern fn rt_crypto_sha512_hex: (s :&str) :str lib "c"
-
 // ── Checksums ───────────────────────────────────────────────────────────────
-// SHA-512 is the strongest hash the runtime exposes; the heavy lifting lives
-// in the libsodium binding (the rt_crypto_sha512_file_hex extern is
-// binary-safe). Stores keep their digests as `key = <hex>` lines so Owl can
+// SHA-512 is the strongest hash the package exposes; the heavy lifting lives
+// in the platform layer's libsodium binding (kioto::crypto::hash::sha512_file
+// is binary-safe). Stores keep their digests as `key = <hex>` lines so Owl can
 // verify installed packages without shelling out to sha512sum/base64.
 
 /! Lowercase-hex SHA-512 of a file's raw bytes (binary-safe). !/
 // A content hash of a file's bytes, hex.
 pub fn file: (path :&str) :str {
-    return rt_crypto_sha512_file_hex(path)
+    return hash::sha512_file(path)
 }
 
 /! Lowercase-hex SHA-512 of an in-memory string. !/
 // A content hash of a string, hex. For comparing two things, not for
 // proving authorship: use crypto::sign for that.
 pub fn text: (s :&str) :str {
-    return rt_crypto_sha512_hex(s)
+    return hash::sha512(s)
 }
 
 /! Reads the value stored under `key` from a `key = value` checksum store.
