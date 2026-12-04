@@ -1,4 +1,4 @@
-// Kioto 3.1.0 - math::power.
+// Kioto 3.1.1 - math::power.
 //
 // Exponentials, logarithms, roots and pow, in pure Mire with no rt_math_*
 // extern, so the module links in a runtime = "none" build. Every value here is

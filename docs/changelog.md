@@ -1,5 +1,24 @@
 # kioto changelog
 
+## [3.1.1] - 2026-12-04
+
+### Changed
+- **The platform calls come from `mire::pal`.** The modules that still named
+  runtime platform symbols now reach the categories of the standard library's
+  platform layer.
+- **The package allowlist names the runtime symbols Kioto reaches**, so a
+  project built in strict mode accepts the dependency without a wildcard for a
+  family that no longer exists.
+
+### Removed
+- **`kioto::net::ws`.** The WebSocket module advertised frame encode/decode
+  entry points that no runtime provides; the module is gone rather than left
+  as a load-time failure.
+
+### Fixed
+- The public surface counts in the documentation match the exported modules.
+- A stray test artefact is no longer tracked.
+
 ## [3.1.0] - 2026-11-12
 
 ### Added
