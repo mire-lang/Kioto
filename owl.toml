@@ -43,10 +43,11 @@ externs = [
   "crypto_sign_keypair", "crypto_sign_verify_detached", "sodium_init",
   # The runtime this package is built against.
   "rt_bool_to_string", "rt_f64_to_i64", "rt_f64_to_string", "rt_get_args",
-  "rt_i64_to_string", "rt_math_sqrt", "rt_managed_*", "rt_ptr_add",
-  "rt_read_u64", "rt_read_u8", "rt_startup_cwd", "rt_str_from_byte",
-  "rt_string*", "rt_vecs_*", "rt_write_u64", "rt_write_u8",
-  "rt_dict*", "rt_list_*", "rt_lists_*", "rt_map*",
+  "rt_i64_to_string", "rt_math_sqrt", "rt_managed_*", "rt_memcpy_fast",
+  "rt_panic_loc", "rt_ptr_add", "rt_read_u64", "rt_read_u8",
+  "rt_startup_cwd", "rt_str_from_byte", "rt_string*", "rt_vecs_*",
+  "rt_write_u64", "rt_write_u8", "rt_dict*", "rt_list_*", "rt_lists_*",
+  "rt_map*",
 ]
 extern-libs = ["c"]
 macros = ["assert", "assert_eq", "assert_ne", "dbg", "trace_i64"]
