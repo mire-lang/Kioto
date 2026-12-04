@@ -2,8 +2,7 @@ module secure
 
 load kioto::strings
 load mire::vec
-
-extern fn pal_random_fill: (buf :&mut str, len :i64) :bool lib "c"
+load mire::pal::pal_random
 
 // n cryptographically secure random bytes, as a vector of 0 to 255. This
 // is the one random source to reach for when the output has to be
@@ -15,7 +14,7 @@ extern fn pal_random_fill: (buf :&mut str, len :i64) :bool lib "c"
 // as a run of zeros.
 pub fn bytes: (n :i64) :vec[i64] {
     set buf = strings::repeat("\0" n) :str mut
-    set ok = pal_random_fill(buf, n)
+    set ok = mire::pal::pal_random::fill(buf, n)
     if !ok { return [] :vec[i64] }
     set result = [] :vec[i64] mut
     set i = 0 :i64 mut

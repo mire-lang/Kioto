@@ -1,26 +1,39 @@
 module _externs
-// Process C runtime and PAL
+// Process platform layer.
+//
+// The names are the ones this package has always used; the calls go to
+// `mire::pal::pal_proc` and `mire::pal::tty`.
+//
+// The category is reached under its `pal_proc` name and not under `proc`:
+// this package has a `proc` module of its own, and a category and a module
+// of the same name would put two different `proc::wait` declarations under
+// one name in the same program.
 
-extern fn pal_proc_create: (argv :ptr, flags :i32, stdin_ch :i64, stdout_ch :i64, stderr_ch :i64) :i64 lib "c"
-extern fn pal_proc_wait: (proc :i64) :i64 lib "c"
-extern fn pal_proc_kill: (proc :i64) :i64 lib "c"
-extern fn pal_proc_close: (proc :i64) lib "c"
-extern fn pal_proc_stdin: (proc :i64) :i64 lib "c"
-extern fn pal_proc_stdout: (proc :i64) :i64 lib "c"
-extern fn pal_proc_stderr: (proc :i64) :i64 lib "c"
-extern fn rt_build_argv: (cmd :&str, args :vec[str]) :ptr lib "c"
-extern fn rt_free_argv: (argv :ptr, argc :i64) lib "c"
-extern fn rt_vec_len: (v :vec[str]) :i64 lib "c"
-extern fn rt_proc_capture_argv: (cmd :&str, args :vec[str]) :str lib "c"
-extern fn rt_proc_capture_argv2: (cmd :&str, args :vec[str], cwd :&str, merge_err :i64) :str lib "c"
-extern fn rt_proc_last_exit: () :i64 lib "c"
-extern fn rt_read_tty: () :str lib "c"
+load mire::pal::pal_proc
+load mire::pal::pal_tty
 
-// Runtime-gated shell. Always present in the PAL; the policy decides whether a
-// given call is allowed. Denied unless fs::unsafe::enter() is active on this
-// thread.
-// The rt_ bridge, not the pal_ one: the shell's captured output is malloc'd
-// [PAL-OWNED], and the compiler's pal_-str-return path emits a call to @free
-// without declaring it. The bridge copies and frees in C, where it is right.
-extern fn rt_proc_shell: (command :&str) :str lib "c"
-extern fn pal_proc_shell_status: () :i64 lib "c"
+pub fn pal_proc_create: (cmd :&str, args :vec[str], flags :i64, stdin_ch :i64, stdout_ch :i64, stderr_ch :i64) :i64 {
+    return mire::pal::pal_proc::create(cmd, args, flags, stdin_ch, stdout_ch, stderr_ch)
+}
+pub fn pal_proc_spawn_wait: () :i64 { return mire::pal::pal_proc::spawn_wait() }
+pub fn pal_proc_wait: (id :i64) :i64 { return mire::pal::pal_proc::wait_child(id) }
+pub fn pal_proc_close: (id :i64) { mire::pal::pal_proc::close_child(id) }
+pub fn pal_proc_kill: (id :i64) :bool { return mire::pal::pal_proc::kill_child(id) }
+pub fn pal_proc_stdin: (id :i64) :i64 { return mire::pal::pal_proc::stdin(id) }
+pub fn pal_proc_stdout: (id :i64) :i64 { return mire::pal::pal_proc::stdout(id) }
+pub fn pal_proc_stderr: (id :i64) :i64 { return mire::pal::pal_proc::stderr(id) }
+pub fn pal_proc_capture: (cmd :&str, args :vec[str]) :str {
+    return mire::pal::pal_proc::capture(cmd, args)
+}
+pub fn pal_proc_capture_in: (cmd :&str, args :vec[str], cwd :&str) :str {
+    return mire::pal::pal_proc::capture_in(cmd, args, cwd)
+}
+pub fn pal_proc_capture_merged: (cmd :&str, args :vec[str], cwd :&str) :str {
+    return mire::pal::pal_proc::capture_merged(cmd, args, cwd)
+}
+pub fn pal_proc_last_exit: () :i64 { return mire::pal::pal_proc::last_exit_status() }
+pub fn pal_proc_shell: (command :&str) :str { return mire::pal::pal_proc::shell_run(command) }
+pub fn pal_proc_shell_status: () :i64 { return mire::pal::pal_proc::shell_run_status() }
+pub fn pal_tty_read_line: (buffer :&mut str, capacity :i64) :i64 {
+    return mire::pal::pal_tty::read_line(buffer, capacity)
+}

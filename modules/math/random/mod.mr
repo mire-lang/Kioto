@@ -4,7 +4,7 @@
 //
 // This is NOT a cryptographic generator. For anything that has to be
 // unpredictable to an adversary, use crypto::random::secure, which draws from
-// the OS entropy pool via pal_random_fill. What lives here is a fast,
+// the OS entropy pool via mire::pal::random::fill. What lives here is a fast,
 // reproducible, seeded generator for sampling, shuffling, jitter and tests.
 //
 // Algorithm: Marsaglia's xorshift128, four 31-bit words of state and a period

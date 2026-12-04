@@ -11,9 +11,11 @@
 // parameter on the argv functions. See the shell section at the bottom.
 
 module proc
+load kioto::strings
 load kioto::proc::_externs
+load mire::vec
 
-// A spawned child. The struct is a thin wrapper around the PAL handle, not a
+// A spawned child. The struct is a thin wrapper around the platform handle, not a
 // live object: copying the struct copies the handle, and close is what releases
 // the descriptor. Treat one Process as one resource.
 
@@ -37,10 +39,8 @@ pub fn run: () {
     // means the fork failed and there is nothing to close.
 
     pub fn create: (cmd :&str, args :vec[str], flags :i32, stdin_ch :i64, stdout_ch :i64, stderr_ch :i64) :Process {
-        set argv = rt_build_argv(cmd, args)
-        set argc = rt_vec_len(args) + 1
-        set h = pal_proc_create(argv, flags, stdin_ch, stdout_ch, stderr_ch)
-        use rt_free_argv(argv, argc)
+        set wide = flags :i64 mut
+        set h = pal_proc_create(cmd, args, wide, stdin_ch, stdout_ch, stderr_ch)
         return (Process handle: h)
     }
 
@@ -51,10 +51,7 @@ pub fn run: () {
     // the status of the child.
 
     pub fn spawn: (cmd :&str, args :vec[str]) :i64 {
-        set argv = rt_build_argv(cmd, args)
-        set argc = rt_vec_len(args) + 1
-        set h = pal_proc_create(argv, 1 :i32, 0, 0, 0)
-        use rt_free_argv(argv, argc)
+        set h = pal_proc_create(cmd, args, pal_proc_spawn_wait(), 0, 0, 0)
         if h <= 0 { return -1 }
         set exit_code = pal_proc_wait(h)
         use pal_proc_close(h)
@@ -68,7 +65,7 @@ pub fn run: () {
     // Read end of the child's stdout, for use with async::channel::recv.
 
     pub fn output: (cmd :&str, args :vec[str]) :str {
-        return rt_proc_capture_argv(cmd, args)
+        return pal_proc_capture(cmd, args)
     }
 
     // Captures stdout from a command started in a specific directory. cwd is
@@ -78,9 +75,10 @@ pub fn run: () {
     // output with the working directory set, and the option to fold the child's
     // stderr into the same capture. A bad working directory exits 126.
     pub fn output_cwd: (cmd :&str, args :vec[str], cwd :&str, merge_err :bool) :str {
-        set flag = 0 :i64 mut
-        if merge_err { set flag = 1 }
-        return rt_proc_capture_argv2(cmd, args, cwd, flag)
+        if merge_err {
+            return pal_proc_capture_merged(cmd, copy_args(args), cwd)
+        }
+        return pal_proc_capture_in(cmd, args, cwd)
     }
 
     // Exit status of the last proc::run::output or proc::run::output_cwd call in
@@ -92,7 +90,7 @@ pub fn run: () {
     // only reliable success check: output can be empty for a command that
     // succeeded perfectly.
     pub fn last_exit: () :i64 {
-        return rt_proc_last_exit()
+        return pal_proc_last_exit()
     }
 
     // Reads a line from /dev/tty directly, without spawning a subprocess.
@@ -105,7 +103,18 @@ pub fn run: () {
     // works while a prompt is waiting. Returns "y" when there is no
     // terminal, which makes an unattended run take the default branch.
     pub fn read_line: () :str {
-        return rt_read_tty()
+        set buffer = strings::repeat("\0" 256) :str mut
+        set count = pal_tty_read_line(buffer, 256)
+        if count <= 0 { return "y" }
+        set end = count :i64 mut
+        while end > 0 {
+            set byte = strings::char_at(buffer, end - 1) :i64 mut
+            if byte != 10 {
+                if byte != 13 { break }
+            }
+            set end = end - 1
+        }
+        return strings::substr(buffer, 0, end)
     }
 }
 
@@ -120,7 +129,7 @@ pub fn wait: (p :Process) :i64 {
 // false when the child was already gone or is not ours to signal.
 
 pub fn kill: (p :Process) :bool {
-    return pal_proc_kill(p.handle) != 0
+    return pal_proc_kill(p.handle)
 }
 
 // Releases the handle. Nothing about the child changes; this only gives the
@@ -176,7 +185,7 @@ pub fn stream: () {
 // than no argument — it reads as a guarantee. If you need a real deadline, use
 // run::spawn plus a channel and kill the handle when it expires.
 pub fn shell: (command :&str) :str {
-    return rt_proc_shell(command)
+    return pal_proc_shell(command)
 }
 
 // The exit status of the last proc::shell on this thread: the shell's exit
@@ -184,4 +193,20 @@ pub fn shell: (command :&str) :str {
 // made. Independent of whether the captured output looks like a success.
 pub fn shell_status: () :i64 {
     return pal_proc_shell_status()
+}
+
+// A second copy of an argument vector.
+//
+// The capture paths each take the vector by value, and the one that folds the
+// child's errors into the output is not the one that leaves them alone, so the
+// merged path gets a copy and the plain path gets the original.
+fn copy_args: (args :&vec[str]) :vec[str] {
+    set count = vec::len(args) :i64 mut
+    set copy = vec::with::capacity::str(count) :vec[str] mut
+    set index = 0 :i64 mut
+    while index < count {
+        set copy = vec::push::str(copy, vec::get::str(args, index))
+        set index += 1
+    }
+    return copy
 }

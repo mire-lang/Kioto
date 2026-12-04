@@ -45,7 +45,7 @@ pub fn seek_begin: () :i32 { return 0 :i32 }
 pub fn seek_current: () :i32 { return 1 :i32 }
 pub fn seek_end: () :i32 { return 2 :i32 }
 
-// PAL error codes (pal.h pal_error_code_t). fs::last_error() returns these.
+// The error codes the platform layer reports. fs::last_error() returns these.
 
 // Whether anything exists at path, of any kind. False for a path whose parent
 // does not exist, and false for a dangling symlink.
@@ -70,7 +70,7 @@ pub fn read: (path :&str) :str {
 // Writes data to path, creating it and truncating whatever was there. The
 // value is borrowed, not moved, so the caller keeps its string. Returns true
 // only if the file was opened and the whole of data reached it; on false,
-// fs::last_error() holds the PAL code. A caller that ignores the result will
+// fs::last_error() holds the platform's error code. A caller that ignores the result will
 // not know the write did not happen, so check it. There is no append variant
 // at this level; open a file and seek to the end for that.
 pub fn write: (path :&str, data :&str) :bool {
@@ -98,9 +98,9 @@ pub fn drop: (path :&str) :bool {
 // pal_root_remove unlinks a SINGLE entry (file, symlink, or empty dir) relative
 // to a root handle; a trailing symlink is unlinked, never followed. We open the
 // root on the target's PARENT directory and pass the basename (plus descendants
-// during recursion) as the relative path, so every PAL call re-validates inside
-// the sandbox. Recursive removal is composed here over pal_dir_open +
-// pal_root_remove — never in PAL.
+// during recursion) as the relative path, so every platform call re-validates
+// inside the sandbox. Recursive removal is composed here over the directory
+// and root calls — never in one platform call.
 
 // Private: recursively remove everything under `rel` inside `root`.
 fn fs_remove_recursive: (root :i64, rel :&str) :bool {
@@ -130,7 +130,7 @@ fn fs_remove_recursive: (root :i64, rel :&str) :bool {
 
 // Remove a single entry (file, symlink, or empty directory). A symlink is
 // unlinked — never followed — even when it points outside the path's parent.
-// Returns false and leaves fs::last_error() set to the PAL error code
+// Returns false and leaves fs::last_error() set to the platform's error code
 // (PAL_ERR_NOT_EMPTY for a non-empty directory).
 pub fn remove: (path :&str) :bool {
     set root = rt_pal_root_open(fs::path::dir(path))
@@ -155,7 +155,7 @@ pub fn remove_all: (path :&str) :bool {
     return ok
 }
 
-// Last PAL error code from a failed fs operation (see PAL_ERR_* above).
+// Last error code from a failed fs operation (see PAL_ERR_* above).
 // Read immediately after a failed call; 0 (PAL_ERR_OK) means no error.
 pub fn last_error: () :i64 {
     return pal_last_error()
@@ -291,7 +291,7 @@ pub fn dir: () {
 
     // Advances the iterator and writes the next entry name into entry, which
     // must already have room for max_len bytes: strings::repeat("\0" max_len)
-    // is the shape to use. max_len is passed through to the PAL rather than
+    // is the shape to use. max_len is passed through to the platform layer rather than
     // assumed, so a long name reports the overflow instead of being written
     // past the end of the buffer, and the same rule as fs::file::read applies
     // here. False once the directory is exhausted.
@@ -392,8 +392,8 @@ pub fn file: () {
 // ══ SANDBOX ══════════════════════════════════════════════════
 // Every absolute-path function in this module — exists, read, write, remove,
 // list, chmod, and root::open — is gated by the same policy, enforced in the
-// PAL rather than here so that a program declaring its own externs meets the
-// same check. The policy is: a path must stay inside the sandbox root.
+// platform layer rather than here so that a program declaring its own externs meets
+// the same check. The policy is: a path must stay inside the sandbox root.
 //
 // The root defaults to the working directory, so the common case (a program
 // working on files next to itself) needs no setup, and a path like /etc/passwd
@@ -439,7 +439,7 @@ pub fn file: () {
 // dominate what a tool does with its home, and keeping the write surface small
 // is what makes the exception defensible.
 //
-// NOTE ON STYLE. The functions below call the PAL externs directly rather than
+// NOTE ON STYLE. The functions below call the platform layer directly rather than
 // the fs:: wrappers above. That is deliberate and matches the existing
 // fs::sandbox and fs::unrestricted sections: a reference to fs::x from inside
 // this module does not resolve at link time, so going through the wrappers would
@@ -461,7 +461,7 @@ pub fn owl: () {
 
     // Authorises exactly one directory as writable in addition to the project
     // root. Idempotent, and it must be called before any store operation:
-    // afterwards the operations here are ordinary PAL calls, with no separate
+    // afterwards the operations here are ordinary platform calls, with no separate
     // check to forget.
     pub fn authorise: (path :&str) {
         use rt_sbx_set_tool_home(path)
