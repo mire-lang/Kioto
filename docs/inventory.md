@@ -93,9 +93,6 @@ wrapper around a PAL handle, with no field a caller should read.
 | `File` | `fs` | `fs::file::open::*` | Consumed by `file::read` |
 | `Dir` | `fs` | `fs::dir::open` | |
 | `SecretKey`, `PublicKey` | `crypto` | `ed25519::secret::new` | Opaque; a `SecretKey` is consumed by its first use |
-| `WebSocket` | `net` | `net::ws::connect` | Passed to `send_*`, `recv_frame` and `close` by `&` |
-| `Server` | `net` | `net::ws::serve` | `accept` borrows it; `close` consumes it |
-| `Frame` | `net` | `net::ws::recv_frame` | One decoded WebSocket frame |
 
 There are no public enums and no public constants — a `cons` is not readable
 across a package boundary, which is why every constant a consumer needs is
