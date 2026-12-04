@@ -44,6 +44,26 @@ pub fn main: () {
 `dasu` is the print builtin — Mire has no `println` — and it takes a `str`, so
 anything computed becomes one first with `strings::from::*`.
 
+## Status
+
+The package reports what it offers:
+
+```mire
+load kioto
+use dasu(kioto::status())
+```
+
+```
+Library: kioto
+Version: 3.1.1
+Entry points:
+  kioto::strings::len          length of a string in bytes
+  kioto::time::now::ms         milliseconds since the Unix epoch
+  ...
+```
+
+`kioto::version()` returns the version on its own.
+
 ## Documentation
 
 **[Start here →](docs/README.md)**
