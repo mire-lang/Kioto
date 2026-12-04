@@ -3,13 +3,16 @@
 ## [3.1.0] - 2026-11-12
 
 ### Added
-- **`kioto::net::ws`** — WebSocket client module, exported from `kioto::net`.
 - **`kioto::strings` byte construction** — binary-safe constructors, so strings
   can carry arbitrary bytes instead of stopping at the first NUL.
 - **`math::trig`** — `sin cos tan asin acos atan atan2 degrees radians`, built
   in Mire on top of the existing float helpers.
 
 ### Changed
+- **The platform layer moved into the Mire standard library.** Every module
+  that used to call the `pal_*` symbols of the runtime calls `mire::pal`
+  instead, and the runtime no longer carries a platform layer of its own. The
+  public surface of Kioto is unchanged.
 - **PAL access goes through typed handles.** `net` and `fs` no longer pass raw
   pointers across the runtime boundary; scalar handle bridges keep ownership
   inside the runtime.
