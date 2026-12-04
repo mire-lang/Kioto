@@ -1,4 +1,4 @@
-// Kioto 3.1.0 — math quick tier.
+// Kioto 3.1.1 — math quick tier.
 //
 // Scalar f64 helpers (abs, sign, min, max, clamp, floor, ceil, round, trunc)
 // plus the list reductions (sum, avg, product, minlist, maxlist).

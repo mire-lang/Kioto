@@ -1,6 +1,6 @@
 # Inventory
 
-Every public symbol in Kioto 3.1.0, what is deliberately absent, and the rules
+Every public symbol in Kioto 3.1.1, what is deliberately absent, and the rules
 that explain both. Counts come from the source, not from this document: a
 function is a `pub fn` that returns a value or takes parameters, and a
 namespace group (`pub fn x: () {`) is counted separately. The reference pages
