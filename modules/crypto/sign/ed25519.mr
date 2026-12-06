@@ -2,8 +2,8 @@ module ed25519
 
 load kioto::strings
 load kioto::fs
-load mire::pal::pal_secret
-load mire::pal::pal_pubkey
+load mire::pal::secret
+load mire::pal::pubkey
 
 // A private key held in memory. The only thing that can sign with it, and
 // the reason close exists: the handle goes back to the crypto library when
@@ -23,13 +23,13 @@ cons PAL_CRYPTO_ED25519 = 1 :i64
 pub fn secret: () {
     // A fresh key pair from the system entropy source.
     pub fn new: () :SecretKey {
-        set h = mire::pal::pal_secret::create(mire::pal::pal_secret::ed25519())
+        set h = mire::pal::secret::create(mire::pal::secret::ed25519())
         return (SecretKey handle: h)
     }
 
     // The public key that matches a secret key.
     pub fn public: (secret :SecretKey) :PublicKey {
-        set h = mire::pal::pal_secret::public_key(secret.handle)
+        set h = mire::pal::secret::public_key(secret.handle)
         return (PublicKey handle: h)
     }
 
@@ -45,7 +45,7 @@ pub fn secret: () {
     pub fn sign: (secret :SecretKey, msg :&str) :str {
         set msg_len = strings::len(msg)
         set buf = strings::repeat("\0" 64) :str mut
-        set sig_len = mire::pal::pal_secret::sign(secret.handle, msg, msg_len, buf, 64)
+        set sig_len = mire::pal::secret::sign(secret.handle, msg, msg_len, buf, 64)
         if sig_len == 64 { return buf }
         return ""
     }
@@ -54,7 +54,7 @@ pub fn secret: () {
     // copy of anything that can reproduce it.
     // Releases the public key handle.
     pub fn close: (secret :SecretKey) {
-        use mire::pal::pal_secret::close(secret.handle)
+        use mire::pal::secret::close(secret.handle)
     }
 }
 
@@ -66,7 +66,7 @@ pub fn public: () {
     pub fn verify: (pubkey :PublicKey, msg :&str, sig :&str) :bool {
         set msg_len = strings::len(msg)
         set sig_len = strings::len(sig)
-        return mire::pal::pal_pubkey::verify(pubkey.handle, msg, msg_len, sig, sig_len)
+        return mire::pal::pubkey::verify(pubkey.handle, msg, msg_len, sig, sig_len)
     }
 
     /! Verifies a detached Ed25519 signature supplied as base64 against the
@@ -77,14 +77,14 @@ pub fn public: () {
     // lockfile check uses, where nothing is loaded into memory first.
     pub fn verify_b64: (pubkey_b64 :&str, data_file :&str, sig_b64 :&str) :bool {
         if pubkey_b64 == "" || sig_b64 == "" { return false }
-        return mire::pal::pal_pubkey::verify_b64(pubkey_b64, data_file, sig_b64)
+        return mire::pal::pubkey::verify_b64(pubkey_b64, data_file, sig_b64)
     }
 
     /! Same as verify_b64 but the signature is a raw 64-byte file. !/
     // As verify_b64, with the signature in a file too.
     pub fn verify_file: (pubkey_b64 :&str, data_file :&str, sig_file :&str) :bool {
         if pubkey_b64 == "" { return false }
-        return mire::pal::pal_pubkey::verify_file(pubkey_b64, data_file, sig_file)
+        return mire::pal::pubkey::verify_file(pubkey_b64, data_file, sig_file)
     }
 
     /! Reads a PEM-encoded Ed25519 public key file and returns its raw 32-byte
@@ -93,10 +93,10 @@ pub fn public: () {
     // verify_b64 expects.
     pub fn raw_b64_from_pem: (pem_path :&str) :str {
         if !fs::exists(pem_path) { return "" }
-        return mire::pal::pal_pubkey::from_pem(pem_path)
+        return mire::pal::pubkey::from_pem(pem_path)
     }
 
     pub fn close: (pubkey :PublicKey) {
-        use mire::pal::pal_pubkey::close(pubkey.handle)
+        use mire::pal::pubkey::close(pubkey.handle)
     }
 }

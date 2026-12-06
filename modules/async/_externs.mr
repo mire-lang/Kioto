@@ -3,15 +3,15 @@ module _externs
 //
 // Only the channel primitives keep the names the rest of the package knows;
 // process spawning comes from `kioto::proc::_externs`, which wraps
-// `mire::pal::pal_proc`.
+// `mire::pal::proc`.
 
-load mire::pal::pal_channel
+load mire::pal::channel
 
-pub fn pal_channel_create: () :i64 { return mire::pal::pal_channel::create() }
+pub fn pal_channel_create: () :i64 { return mire::pal::channel::create() }
 pub fn pal_channel_send: (ch :i64, data :&str, len :i64) :i64 {
-    return mire::pal::pal_channel::send(ch, data, len)
+    return mire::pal::channel::send(ch, data, len)
 }
 pub fn rt_channel_recv_into: (ch :i64, buf :&mut str, cap :i64) :i64 {
-    return mire::pal::pal_channel::recv(ch, buf, cap)
+    return mire::pal::channel::recv(ch, buf, cap)
 }
-pub fn pal_channel_close: (ch :i64) { mire::pal::pal_channel::close(ch) }
+pub fn pal_channel_close: (ch :i64) { mire::pal::channel::close(ch) }

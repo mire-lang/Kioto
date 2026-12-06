@@ -1,12 +1,12 @@
 module mem
 
 // The memory counters belong to the platform layer of the standard library.
-load mire::pal::pal_mem
+load mire::pal::mem
 
 // Physical memory installed on the machine, in bytes.
-pub fn total: () :i64 { return mire::pal::pal_mem::total() }
+pub fn total: () :i64 { return mire::pal::mem::total() }
 // Memory the kernel will hand out without swapping, in bytes.
-pub fn available: () :i64 { return mire::pal::pal_mem::available() }
+pub fn available: () :i64 { return mire::pal::mem::available() }
 // Resident set size of this process, in bytes. Not a cap: the allocation
 // that grows this number is whatever your code asked for.
-pub fn process: () :i64 { return mire::pal::pal_mem::process() }
+pub fn process: () :i64 { return mire::pal::mem::process() }

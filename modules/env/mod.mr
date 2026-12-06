@@ -2,7 +2,7 @@ module env
 
 // The environment belongs to the platform layer of the standard library. The
 // module is itself named `env`, so the calls are fully qualified.
-load mire::pal::pal_env
+load mire::pal::env
 
 extern fn rt_get_args: (argc :i32, argv :ptr) :vec[str] lib "c"
 
@@ -16,11 +16,11 @@ pub fn args: (argc :i32, argv :ptr) :vec[str] {
 // Working directory. The platform layer hands back a copy, so the caller owns
 // it.
 pub fn cwd: () :str {
-    return mire::pal::pal_env::cwd()
+    return mire::pal::env::cwd()
 }
 
 // Value of an environment variable, or the empty string when it is not set.
 // The platform layer hands back a copy, so the caller owns it.
 pub fn var: (name :&str) :str {
-    return mire::pal::pal_env::get(name)
+    return mire::pal::env::get(name)
 }
