@@ -1,20 +1,21 @@
 module time
 
-extern fn pal_time_now_ms: () :i64 lib "c"
-extern fn pal_time_now_ns: () :i64 lib "c"
+// The clock belongs to the platform layer of the standard library. The module
+// is itself named `time`, so the calls are fully qualified.
+load mire::pal::pal_time
 
 // Wall-clock reading, split by unit. Both are the same clock: use ms for
 // measuring and ns when you need to order events inside a millisecond.
 pub fn now: () {
     // Milliseconds since the Unix epoch.
-    pub fn ms: () :i64 { return pal_time_now_ms() }
+    pub fn ms: () :i64 { return mire::pal::pal_time::now_ms() }
     // Nanoseconds since the Unix epoch.
-    pub fn ns: () :i64 { return pal_time_now_ns() }
+    pub fn ns: () :i64 { return mire::pal::pal_time::now_ns() }
 }
 
 // Milliseconds between a mark taken earlier and now. The subtraction is in
 // this direction on purpose: pass the earlier value in, get the duration out.
-pub fn elapsed: (start :i64) :i64 { return pal_time_now_ms() - start }
+pub fn elapsed: (start :i64) :i64 { return mire::pal::pal_time::now_ms() - start }
 // A reading to hand to time::elapsed later. It only exists so the calling
 // code says which of the two ends of the interval it is holding.
-pub fn mark: () :i64 { return pal_time_now_ms() }
+pub fn mark: () :i64 { return mire::pal::pal_time::now_ms() }
