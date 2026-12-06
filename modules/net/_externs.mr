@@ -4,30 +4,30 @@ module _externs
 // The names are kept so the network module reads the same; the calls go to
 // the socket and listener categories of `mire::pal`.
 
-load mire::pal::pal_socket
-load mire::pal::pal_listener
+load mire::pal::socket
+load mire::pal::listener
 
 pub fn pal_socket_connect: (host :&str, port :u16, flags :i32) :i64 {
-    return mire::pal::pal_socket::connect(host, port, flags)
+    return mire::pal::socket::connect(host, port, flags)
 }
 pub fn pal_socket_send: (sock :i64, data :&str, len :i64) :i64 {
-    return mire::pal::pal_socket::send(sock, data, len)
+    return mire::pal::socket::send(sock, data, len)
 }
 pub fn pal_socket_recv: (sock :i64, buf :&mut str, max_len :i64) :i64 {
-    return mire::pal::pal_socket::recv(sock, buf, max_len)
+    return mire::pal::socket::recv(sock, buf, max_len)
 }
-pub fn pal_socket_close: (sock :i64) { mire::pal::pal_socket::close(sock) }
+pub fn pal_socket_close: (sock :i64) { mire::pal::socket::close(sock) }
 
 pub fn pal_listener_bind: (port :u16, flags :i32) :i64 {
-    return mire::pal::pal_listener::bind(port, flags)
+    return mire::pal::listener::bind(port, flags)
 }
 pub fn pal_listener_accept: (listener :i64) :i64 {
-    return mire::pal::pal_listener::accept(listener)
+    return mire::pal::listener::accept(listener)
 }
 pub fn pal_listener_send: (listener :i64, data :&str, len :i64) :i64 {
-    return mire::pal::pal_listener::send(listener, data, len)
+    return mire::pal::listener::send(listener, data, len)
 }
 pub fn pal_listener_recv: (listener :i64, buf :&mut str, max_len :i64) :i64 {
-    return mire::pal::pal_listener::recv(listener, buf, max_len)
+    return mire::pal::listener::recv(listener, buf, max_len)
 }
-pub fn pal_listener_close: (listener :i64) { mire::pal::pal_listener::close(listener) }
+pub fn pal_listener_close: (listener :i64) { mire::pal::listener::close(listener) }

@@ -5,9 +5,9 @@ module _externs
 // implementation is the platform layer's hash category, which reaches
 // libsodium through its own externs.
 
-load mire::pal::pal_hash
+load mire::pal::hash
 
-pub fn rt_crypto_sha256_hex: (s :&str) :str { return mire::pal::pal_hash::sha256_hex(s) }
-pub fn rt_crypto_sha512_hex: (s :&str) :str { return mire::pal::pal_hash::sha512_hex(s) }
-pub fn rt_crypto_sha256_file_hex: (path :&str) :str { return mire::pal::pal_hash::sha256_file_hex(path) }
-pub fn rt_crypto_sha512_file_hex: (path :&str) :str { return mire::pal::pal_hash::sha512_file_hex(path) }
+pub fn rt_crypto_sha256_hex: (s :&str) :str { return mire::pal::hash::sha256_hex(s) }
+pub fn rt_crypto_sha512_hex: (s :&str) :str { return mire::pal::hash::sha512_hex(s) }
+pub fn rt_crypto_sha256_file_hex: (path :&str) :str { return mire::pal::hash::sha256_file_hex(path) }
+pub fn rt_crypto_sha512_file_hex: (path :&str) :str { return mire::pal::hash::sha512_file_hex(path) }
