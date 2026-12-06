@@ -7,10 +7,10 @@ module _externs
 // still C symbols: they are the managed-string and vector primitives, not
 // platform calls.
 //
-// The filesystem category is reached under its `pal_fs` name and not under
-// `fs`: this package has an `fs` module of its own, and a category and a
-// module of the same name would put two different `fs::write` declarations
-// under one name in the same program.
+// The filesystem category is reached under its canonical path: this package
+// has an `fs` module of its own, and the short name of a category follows the
+// order the modules were loaded in. The canonical path always names the
+// category it spells.
 
 load mire::pal::root
 load mire::pal::file
