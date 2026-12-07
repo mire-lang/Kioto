@@ -22,7 +22,7 @@ output = "bin"
 cache = "bin/.cache"
 
 [dependencies]
-mire = { path = "~/.owl/libs/mire" }
+mire = { path = "~/.owl/libs/mire", version = "2.1.5-beta" }
 
 [security]
 mode = "strict"

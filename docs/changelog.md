@@ -9,6 +9,13 @@
 - **The platform calls come from `mire::pal`.** The modules that still named
   runtime platform symbols now reach the categories of the standard library's
   platform layer.
+- **The categories are reached by their canonical path.** The short name of a
+  module follows the order the modules were loaded in, and this package has
+  modules of its own for `fs`, `proc` and `time`, so the path is the spelling
+  that cannot mean the wrong body.
+- **The manifest names the version it builds against.** The dependency carries
+  `mire@2.1.5-beta`, and the lockfile says which version of the standard
+  library the package was resolved against.
 - **The package allowlist names the runtime symbols Kioto reaches**, so a
   project built in strict mode accepts the dependency without a wildcard for a
   family that no longer exists.
