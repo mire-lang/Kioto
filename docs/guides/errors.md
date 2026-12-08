@@ -12,7 +12,7 @@ those signals correctly, because several of them are quiet.
 | `bool` | `fs::remove(path)` | `false` |
 | negative handle | `fs::file::open::read` | `handle < 0` |
 | empty string | `env::var(name)`, `proc::run::output` | `== ""` |
-| integer code | `fs::last_error()`, `proc::run::last_exit` | non-zero |
+| integer code | `fs::last::error()`, `proc::run::last::exit` | non-zero |
 | compile error | type and ownership mistakes | the build fails |
 
 The first three are **unreliable on their own**, and that is the substance of
@@ -31,9 +31,9 @@ This is right, and it is also the only thing `exists` can tell you. A `false`
 means "not there, or not permitted, or not a file" — the three are
 indistinguishable. For anything that reads, the reason is usually worth having.
 
-## `last_error` is the exception to the rule
+## `last::error` is the exception to the rule
 
-`fs::last_error()` returns the code from the most recent failing **capability**
+`fs::last::error()` returns the code from the most recent failing **capability**
 call, and it is the one place where "why" survives:
 
 ```mire
@@ -42,7 +42,7 @@ load kioto::strings
 
 pub fn main: () {
     if !fs::exists("/etc/shadow") {
-        set code = fs::last_error()
+        set code = fs::last::error()
         if code != 0 {
             dasu("not readable: error code " + strings::from::i64(code))
         } else {
@@ -55,14 +55,14 @@ pub fn main: () {
 The limitation to know: it describes the **last** failure, so it must be read
 immediately after the call that failed. Any other capability call in between
 overwrites it. And it is not set by the whole-file helpers — `fs::mkdir`
-returning `false` leaves `last_error` at `0`, so a `false` from `mkdir` has no
+returning `false` leaves `last::error` at `0`, so a `false` from `mkdir` has no
 explanation available at all.
 
 ## An empty string is two different things
 
 `proc::run::output` returns `""` both when the command failed and when it
 succeeded and printed nothing. Those are opposite situations with the same
-return value, and `proc::run::last_exit` is what separates them:
+return value, and `proc::run::last::exit` is what separates them:
 
 ```mire
 load kioto::proc
@@ -70,7 +70,7 @@ load kioto::strings
 
 pub fn main: () {
     set out = proc::run::output("/bin/ls" ["/nonexistent"])
-    set code = proc::run::last_exit()
+    set code = proc::run::last::exit()
     if out == "" && code != 0 {
         dasu("ls failed with " + strings::from::i64(code))
     } elif out == "" {
@@ -81,7 +81,7 @@ pub fn main: () {
 }
 ```
 
-Check `last_exit` **before** running anything else, for the same
+Check `last::exit` **before** running anything else, for the same
 overwrite-by-the-next-call reason.
 
 `env::var` has no such companion: a variable that is unset and a variable set

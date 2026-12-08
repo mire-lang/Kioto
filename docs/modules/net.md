@@ -122,7 +122,7 @@ server waits on the next connection indefinitely.
 
 ## The protocol constants
 
-`PAL_SOCKET_TCP()` and `PAL_SOCKET_UDP()` return the protocol word the backend
+`PAL::SOCKET::TCP()` and `PAL::SOCKET::UDP()` return the protocol word the backend
 expects. The `connect::` and `bind::` functions already pass the right one, so
 calling them is only necessary when driving a raw socket yourself.
 

@@ -84,14 +84,14 @@ borrow as a gap in the API rather than a reason to give up on the value.
 ## Handles are the exception that proves the rule
 
 The `fs`, `proc`, `net` and `async` handle types — `Root`, `File`, `Dir`,
-`Process`, `Socket`, `Listener`, `Channel`, `SecretKey`, `PublicKey` — are
-**consumed by their first use**, and this is where the package's ownership
-model is genuinely inconsistent.
+`Process`, `Socket`, `Listener`, `Channel` — are **consumed by their first
+use**, and this is where the package's ownership model is genuinely
+inconsistent.
 
 ```mire
 set secret = ed25519::secret::new()
-set pubkey = ed25519::secret::public(secret)   // consumed
-set sig = ed25519::secret::sign(secret "msg")  // ownership error
+set pubkey = ed25519::secret::public(&secret)  // borrowed
+set sig = ed25519::secret::sign(&secret "msg") // borrowed again
 ```
 
 Consequences worth knowing before you write the code:
@@ -103,9 +103,9 @@ Consequences worth knowing before you write the code:
   **`root::close` is unreachable** once you have opened anything through it.
   `file::read` consumes the `File`, so `file::close` after a read is too.
   Descriptors accumulate until the process ends.
-- **`ed25519`**: a `SecretKey` is usable once, and since `public()` is the
-  only way to get a `PublicKey`, a single program cannot both publish a key
-  and sign with it.
+- **`ed25519`**: `secret::public` and `secret::sign` borrow the `SecretKey`,
+  so the same key can both publish a public key and sign with it. Only
+  `secret::close` consumes it.
 - **`net`**: `socket::send`/`recv`/`close` borrow the socket and behave well.
   `listener::close` consumes the listener, and `listener::accept` borrows it.
 
@@ -167,4 +167,4 @@ then pass it as a borrow.
 
 - [Errors](errors.md) — what a failure looks like when there is no exception
 - [Files and capabilities](../modules/fs.md) — the `Root` lifetime in context
-- [Signing](../modules/crypto.md#signing) — the `SecretKey` single-use rule
+- [Signing](../modules/crypto.md#signing) — the `SecretKey` borrow rule

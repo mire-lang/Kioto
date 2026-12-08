@@ -71,7 +71,7 @@ pub fn shell_status_reports_the_real_exit_code: () :bool {
     // never wired to the real waitpid result.
     set was = fs::unrestricted::enter()
     set out = proc::shell("printf partial; exit 3")
-    set st = proc::shell_status()
+    set st = proc::shell::status()
     use fs::unrestricted::exit()
     if strings::len(out) != 7 { return false }
     return st == 3

@@ -1,5 +1,6 @@
 module async
 load kioto::async::_externs
+load kioto::proc::_externs
 
 // A byte pipe between two places in the program. Close it with
 // async::channel::close; the descriptor does not go away on its own.
@@ -68,10 +69,7 @@ pub fn channel: () {
 // "ls -l" looks for a file with that exact name and the child exits 127. Use
 // proc::run::spawn when there are arguments to pass.
 pub fn spawn: (cmd :&str) :i64 {
-    set argv = rt_build_argv(cmd, [] :vec[str])
-    set h = pal_proc_create(argv, 0 :i32, 0, 0, 0)
-    use rt_free_argv(argv, 1)
-    return h
+    return pal_proc_create(cmd, [] :vec[str], 0, 0, 0, 0)
 }
 
 // Waits for a process id from async::spawn and returns its status.

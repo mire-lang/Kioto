@@ -36,28 +36,28 @@ Runs a command to completion and returns its exit status. Nothing is captured: t
 output(cmd :&str, args :vec[str]) :str
 ```
 
-Captures stdout as an owned string and waits for the child. On every failure path — a bad argument, a failed pipe, a failed fork — the result is the empty string, and so is a command that simply printed nothing. Check proc::run::last_exit() to tell those apart. Read end of the child's stdout, for use with async::channel::recv.
+Captures stdout as an owned string and waits for the child. On every failure path — a bad argument, a failed pipe, a failed fork — the result is the empty string, and so is a command that simply printed nothing. Check proc::run::last::exit() to tell those apart. Read end of the child's stdout, for use with async::channel::recv.
 
-### `proc::run::output_cwd`
+### `proc::run::output::cwd`
 
 ```mire
-output_cwd(cmd :&str, args :vec[str], cwd :&str, merge_err :bool) :str
+output::cwd(cmd :&str, args :vec[str], cwd :&str, merge_err :bool) :str
 ```
 
 Captures stdout from a command started in a specific directory. cwd is applied with chdir before exec, and a cwd that cannot be entered makes the child exit 126. merge_err folds stderr into the same pipe, which is the shape to reach for when the only evidence of failure is on stderr. output with the working directory set, and the option to fold the child's stderr into the same capture. A bad working directory exits 126.
 
-### `proc::run::last_exit`
+### `proc::run::last::exit`
 
 ```mire
-last_exit() :i64
+last::exit() :i64
 ```
 
 The exit status of the last captured process, thread-local. This is the only reliable success check: output can be empty for a command that succeeded perfectly.
 
-### `proc::run::read_line`
+### `proc::run::read::line`
 
 ```mire
-read_line() :str
+read::line() :str
 ```
 
 One line read from the terminal, bypassing the captured-output path so it works while a prompt is waiting. Returns "y" when there is no terminal, which makes an unattended run take the default branch.

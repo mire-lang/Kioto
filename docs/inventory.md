@@ -1,36 +1,38 @@
 # Inventory
 
-Every public symbol in Kioto 3.0.0, what is deliberately absent, and the rules
-that explain both. Counts come from the source, not from this document: the
-reference pages under [`symbols/`](symbols/) are generated from the same pass
-that found them.
+Every public symbol in Kioto 3.1.1, what is deliberately absent, and the rules
+that explain both. Counts come from the source, not from this document: a
+function is a `pub fn` that returns a value or takes parameters, and a
+namespace group (`pub fn x: () {`) is counted separately. The reference pages
+under [`symbols/`](symbols/) document the same surface and are updated by hand,
+so the source and this inventory are authoritative when they disagree.
 
 ## At a glance
 
-244 public functions across 13 top-level modules, plus 23 namespace groups.
+333 public functions across 13 top-level modules, plus 36 namespace groups.
 
 | Module | Symbols | What it is for |
 | --- | ---: | --- |
-| [`math`](symbols/math.md) | 89 | Pure numbers: float, int, constants, sequences, descriptive statistics, summation, reproducible random |
-| [`fs`](symbols/fs.md) | 36 | Whole-file helpers plus capability handles rooted at a directory |
-| [`strings`](symbols/strings.md) | 32 | Byte-oriented text operations |
-| [`crypto`](symbols/crypto.md) | 30 | Hashing, encoding, checksums, secure random, Ed25519 |
-| [`net`](symbols/net.md) | 17 | TCP and UDP sockets |
+| [`math`](symbols/math.md) | 121 | Pure numbers: float, int, constants, sequences, descriptive statistics, summation, reproducible random |
+| [`fs`](symbols/fs.md) | 89 | Whole-file helpers plus capability handles rooted at a directory |
+| [`strings`](symbols/strings.md) | 26 | Byte-oriented text operations |
+| [`crypto`](symbols/crypto.md) | 28 | Hashing, encoding, checksums, secure random, Ed25519 |
+| [`net`](symbols/net.md) | 32 | TCP and UDP sockets |
 | [`proc`](symbols/proc.md) | 14 | Running other programs, without a shell |
-| [`async`](symbols/async.md) | 10 | Pipes and a thin process layer |
-| [`time`](symbols/time.md) | 5 | Wall clock and elapsed time |
+| [`async`](symbols/async.md) | 8 | Pipes and a thin process layer |
+| [`time`](symbols/time.md) | 4 | Wall clock and elapsed time |
 | [`env`](symbols/env.md) | 3 | Environment variables and the argument vector |
 | [`log`](symbols/log.md) | 3 | Three plain lines on stdout |
 | [`mem`](symbols/mem.md) | 3 | Machine memory and process memory |
 | [`cli`](symbols/cli.md) | 1 | Argument vector to lookup table |
 | [`cpu`](symbols/cpu.md) | 1 | Logical core count |
-| **Total** | **255** | |
+| **Total** | **333** | |
 
 ### math
 
 | Submodule | Symbols |
 | --- | ---: |
-| root | 14 |
+| root | 26 |
 | `float` | 20 |
 | `int` | 18 |
 | `consts` | 12 |
@@ -39,16 +41,17 @@ that found them.
 | `seq` | 6 |
 | `random` | 5 |
 | `sum` | 4 |
+| `trig` | 9 |
 
-Five further submodules — `complex`, `decimal`, `hyperbolic`, `special` and
-`trig` — exist as two-line placeholders. They are not exported, not loaded and
-not reachable; see [Not implemented](#not-implemented).
+Four further submodules — `complex`, `decimal`, `hyperbolic` and `special` —
+exist as two-line placeholders. They are not exported, not loaded and not
+reachable; see [Not implemented](#not-implemented).
 
 ### crypto
 
 | Submodule | Symbols |
 | --- | ---: |
-| `sign::ed25519` | 11 |
+| `sign::ed25519` | 9 |
 | `checksum` | 5 |
 | `hash` | 4 |
 | `encode::base64` | 3 |
@@ -73,10 +76,10 @@ After `load kioto` the namespaces are available flattened, so both
 `crypto::hash::sha256`. Loading a submodule directly — `load kioto::crypto` —
 is the narrower and more explicit habit, and it is what the examples use.
 
-## The nine public structs
+## The thirteen public structs
 
-The 244 functions above are the callable surface. Nine structs are public as
-well, and they are what the handles in that table actually are: an opaque
+The 333 functions above are the callable surface. Thirteen structs are public
+as well, and they are what the handles in that table actually are: an opaque
 wrapper around a PAL handle, with no field a caller should read.
 
 | Struct | Module | Created by | Note |
@@ -93,7 +96,7 @@ wrapper around a PAL handle, with no field a caller should read.
 
 There are no public enums and no public constants — a `cons` is not readable
 across a package boundary, which is why every constant a consumer needs is
-exposed as a zero-argument function (`consts::pi()`, `PAL_SOCKET_TCP()`).
+exposed as a zero-argument function (`consts::pi()`, `PAL::SOCKET::TCP()`).
 
 ## What is not here
 
@@ -121,14 +124,14 @@ and does not wrap it.
 
 ### No macros
 
-Kioto defines no macros. `owl.toml` lists five names — `assert`, `assert_eq`,
-`assert_ne`, `dbg`, `trace_i64` — under `[security] macros`, but all five are
-defined in `mire/core/macros/`. The list is an allowlist of what project code
+Kioto defines no macros. `owl.toml` lists five names — `assert`, `assert::eq`,
+`assert::ne`, `dbg`, `trace::i64` — under `[security] macros`, but all five are
+defined in `mire/src/aux/macros/`. The list is an allowlist of what project code
 may invoke, not a declaration of what Kioto provides.
 
 ### No stubs in the exported surface
 
-Every one of the 244 symbols resolves and has a body. Six files under
+Every one of the 333 symbols resolves and has a body. Four files under
 `modules/math/` are two-line placeholders and are the only unfinished code in
 the package.
 
@@ -158,23 +161,23 @@ pages because absent is the accurate description.
 These are behaviours of the current code, not gaps in the documentation. Each
 one is also recorded at the symbol it affects.
 
-- **`fs::mkdir` leaves no error code.** It returns `bool`, and `fs::last_error`
+- **`fs::mkdir` leaves no error code.** It returns `bool`, and `fs::last::error`
   does not see the failure, so a failed `mkdir` cannot be told apart from a
   permission problem by inspection. Check the boolean, and do not reach for
-  `last_error` to explain it.
+  `last::error` to explain it.
 - **`fs::read` truncates at the first NUL byte.** It is a text function. For
   binary content use `fs::file::read` into a buffer you sized yourself, or
-  `hash::sha256_file` when all you need is a digest.
+  `hash::file::sha256` when all you need is a digest.
 - **`async::spawn` does not split a command string.** `"ls -l"` is looked up as
   a single executable name and fails to start. Pass a vector via
   `proc::run::spawn`, or build the argv explicitly.
 - **`proc::run::output` returns `""` on failure and on empty output.** The two
-  are indistinguishable from the return value; `proc::run::last_exit` is what
+  are indistinguishable from the return value; `proc::run::last::exit` is what
   separates them.
 - **`proc::run::create` only accepts an empty argument vector.** Passing
   `["1"]` inline fails with `call expects function callback, got Vector`, and
   a named `vec[str]` variable fails with `Unknown function '<name>'` — the
-  second argument is misparsed as a call. `run::output` and `run::output_cwd`
+  second argument is misparsed as a call. `run::output` and `run::output::cwd`
   accept both forms, so they are the way to run a program with arguments until
   this is fixed. See [the process guide](modules/proc.md#asynchronous-execution).
 - **A `u16` argument must be a variable when it is not the only argument.**
@@ -193,12 +196,12 @@ one is also recorded at the symbol it affects.
   and there is no signing entry point that takes a public key — so a program
   cannot both derive a public key and sign with it. See
   [Signing](modules/crypto.md#signing).
-- **`env::args(argc, argv)` is not reachable from Mire.** It needs the raw C
-  `argc`/`argv` pair that `main` receives, and Mire's `main` takes no
-  parameters. Use the `env_args()` builtin, which reads them itself.
+- **`env::args::raw(argc, argv)` is not reachable from Mire.** It needs the raw
+  C `argc`/`argv` pair that `main` receives, and Mire's `main` takes no
+  parameters. Use the `env::args()` builtin, which reads them itself.
 - **A `cons` is invisible across a package boundary.** Constants a consumer
   needs are exposed as zero-argument functions instead — `consts::pi()`,
-  `crypto::random::secure::seed`, `net::PAL_SOCKET_TCP()`. Reading one as a
+  `crypto::random::secure::seed`, `net::PAL::SOCKET::TCP()`. Reading one as a
   bare value reports `Unknown function`.
 - **Namespace parents that are also files.** A module reached through a
   package resolves with the package name outermost — `net::socket::connect::tcp`,

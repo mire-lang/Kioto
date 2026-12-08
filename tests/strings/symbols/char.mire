@@ -1,0 +1,77 @@
+// Per-symbol suite: kioto::strings::{char::at,from::byte}
+//
+// char::at is byte-oriented and returns 0 outside the string. from::byte masks
+// its argument to the low byte, so out-of-range input produces exactly one
+// byte instead of failing; that truncation is what the anomaly case records.
+
+load kioto
+load! /tests/_support/harness
+
+@[test]
+pub fn char_at_success_ascii: () :bool {
+    set ok = true :bool mut
+    if !use! harness::check_i64("char::at/a", strings::char::at("abc", 0), 97) { set ok = false }
+    if !use! harness::check_i64("char::at/c", strings::char::at("abc", 2), 99) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn char_at_limit_last_byte: () :bool {
+    set ok = true :bool mut
+    if !use! harness::check_i64("char::at/last", strings::char::at("abc", 2), 99) { set ok = false }
+    if !use! harness::check_i64("char::at/one-past", strings::char::at("abc", 3), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn char_at_anomaly_out_of_range: () :bool {
+    set ok = true :bool mut
+    set neg = strings::char::at("abc", -1)
+    set far = strings::char::at("abc", 9)
+    if !use! harness::check_i64("char::at/negative", neg, 0) { set ok = false }
+    if !use! harness::check_i64("char::at/far", far, 0) { set ok = false }
+    use! harness::anomaly("strings/char::at", "negative_index", "abc|-1", "0", strings::from::i64(neg), neg == 0)
+    use! harness::anomaly("strings/char::at", "far_index", "abc|9", "0", strings::from::i64(far), far == 0)
+    return ok
+}
+
+@[test]
+pub fn char_at_anomaly_multibyte_is_leading_byte: () :bool {
+    set got = strings::char::at("ñ", 0)
+    set ok = true :bool mut
+    if !use! harness::check_i64("char::at/utf8-leading", got, 195) { set ok = false }
+    use! harness::anomaly("strings/char::at", "utf8_leading_byte", "ñ|0", "195", strings::from::i64(got), got == 195)
+    return ok
+}
+
+@[test]
+pub fn from_byte_success_ascii: () :bool {
+    set ok = true :bool mut
+    if !use! harness::check_str("from::byte/A", strings::from::byte(65), "A") { set ok = false }
+    if !use! harness::check_i64("from::byte/A-roundtrip", strings::char::at(strings::from::byte(65), 0), 65) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn from_byte_limit_zero: () :bool {
+    set s = strings::from::byte(0)
+    set ok = true :bool mut
+    if !use! harness::check_i64("from::byte/zero-len", strings::len(s), 1) { set ok = false }
+    if !use! harness::check_i64("from::byte/zero-value", strings::char::at(s, 0), 0) { set ok = false }
+    return ok
+}
+
+@[test]
+pub fn from_byte_anomaly_out_of_range_truncates: () :bool {
+    set over = strings::from::byte(999)
+    set neg = strings::from::byte(-1)
+    set wrap = strings::from::byte(256)
+    set ok = true :bool mut
+    if !use! harness::check_i64("from::byte/over-len", strings::len(over), 1) { set ok = false }
+    if !use! harness::check_i64("from::byte/over-value", strings::char::at(over, 0), 231) { set ok = false }
+    if !use! harness::check_i64("from::byte/negative-value", strings::char::at(neg, 0), 255) { set ok = false }
+    if !use! harness::check_i64("from::byte/wrap-value", strings::char::at(wrap, 0), 0) { set ok = false }
+    use! harness::anomaly("strings/from::byte", "over_range", "999", "231 (truncated)", strings::from::i64(strings::char::at(over, 0)), strings::char::at(over, 0) == 231)
+    use! harness::anomaly("strings/from::byte", "negative", "-1", "255 (truncated)", strings::from::i64(strings::char::at(neg, 0)), strings::char::at(neg, 0) == 255)
+    return ok
+}

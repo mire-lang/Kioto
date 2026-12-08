@@ -26,7 +26,7 @@ load kioto::crypto
 pub fn main: () {
     dasu(hash::sha256("hello"))
     dasu(hash::sha512("hello"))
-    dasu(hash::sha256_file("/etc/hostname"))
+    dasu(hash::file::sha256("/etc/hostname"))
 }
 ```
 
@@ -49,7 +49,7 @@ load kioto::crypto
 
 pub fn main: () {
     set digest = checksum::file("/srv/app/bin/tool")
-    checksum::store_put("/srv/app/owl.lock" "tool" digest)
+    checksum::store::put("/srv/app/owl.lock" "tool" digest)
     if checksum::verify("/srv/app/owl.lock" "tool" digest) {
         dasu("unchanged")
     } else {
@@ -58,7 +58,7 @@ pub fn main: () {
 }
 ```
 
-`store_put` rewrites one key and preserves the rest. `store_get` returns `""`
+`store::put` rewrites one key and preserves the rest. `store::get` returns `""`
 for a missing store or a missing key, and `verify` returns `false` if either
 the stored value or the expected value is empty — an absent entry is never a
 match.
@@ -76,7 +76,7 @@ pub fn main: () {
     set bytes = [] :vec[i64] mut
     set i = 0 :i64 mut
     while i < strings::len("hi") {
-        set bytes = vec::push::i64(bytes, strings::char_at("hi" i))
+        set bytes = vec::push::i64(bytes, strings::char::at("hi" i))
         set i = i + 1
     }
     set copy = vec::clone(bytes)
@@ -90,8 +90,8 @@ second encode of the same vector is a use-after-move error. `vec::clone` makes
 the copy that lets both run; a borrow-taking signature would have been the
 other answer.
 
-`base64::encode_file` reads and encodes a whole file in one call; there is no
-`hex::encode_file`, because hex is for text and `hash::sha256_file` covers the
+`base64::encode::file` reads and encodes a whole file in one call; there is no
+`hex::encode::file`, because hex is for text and `hash::file::sha256` covers the
 binary case. Both `decode` functions return a `vec[i64]` of byte values, and
 neither reports a malformed input — a bad character is skipped or produces a
 shorter result, so do not treat a decode as validation.
@@ -137,24 +137,20 @@ pub fn main: () {
 }
 ```
 
-> **Limitation — a secret key is consumed by its first use.** Both
-> `secret::public` and `secret::sign` take the `SecretKey` **by value**, so
-> whichever runs first takes the handle and the other is a use-after-move
-> error:
+> **A secret key is borrowed, not consumed.** `secret::public` and
+> `secret::sign` take the `SecretKey` **by reference**, so the handle stays
+> valid and both calls can run on the same key:
 >
 > ```mire
 > set secret = ed25519::secret::new()
-> set pubkey = ed25519::secret::public(secret)   // secret is gone here
-> set sig = ed25519::secret::sign(secret "msg")  // ownership error
+> set pubkey = ed25519::secret::public(&secret)
+> set sig = ed25519::secret::sign(&secret "msg")
+> ed25519::public::close(pubkey)
+> ed25519::secret::close(secret)
 > ```
 >
-> There is no signing entry point that takes a public key, so **a sign and a
-> verify cannot be done in one program**: the only way to obtain a `PublicKey`
-> is to spend the secret on it, and once spent the secret cannot sign. A
-> program that publishes a key and a program that signs have to be separate
-> steps, with the key material passed between them. This is a design gap in
-> the module rather than a rule to remember — a signing key that can be used
-> once is not a usable signing key.
+> The key is released by `secret::close`, which takes it by value; the
+> reference only borrows it for the duration of the call.
 
 Deriving a public key on its own is fine:
 
@@ -163,8 +159,9 @@ load kioto::crypto
 
 pub fn main: () {
     set secret = ed25519::secret::new()
-    set pubkey = ed25519::secret::public(secret)
+    set pubkey = ed25519::secret::public(&secret)
     ed25519::public::close(pubkey)
+    ed25519::secret::close(secret)
     dasu("derived and released a public key")
 }
 ```
@@ -177,7 +174,7 @@ load kioto::crypto
 
 pub fn main: () {
     set key = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA"
-    if ed25519::public::verify_file(key "/srv/app/owl.lock" "/srv/app/owl.lock.sig") {
+    if ed25519::public::verify::file(key "/srv/app/owl.lock" "/srv/app/owl.lock.sig") {
         dasu("lockfile is signed by the expected key")
     } else {
         dasu("signature check failed")
@@ -185,8 +182,8 @@ pub fn main: () {
 }
 ```
 
-`verify_b64` is the same with the signature inline as base64 rather than in a
-file, and `raw_b64_from_pem` converts a PEM file to the base64 form those two
+`verify::b64` is the same with the signature inline as base64 rather than in a
+file, and `raw::b64::from::pem` converts a PEM file to the base64 form those two
 expect. A failure anywhere in that chain is a `false`, never an exception.
 
 ## What this module will not do

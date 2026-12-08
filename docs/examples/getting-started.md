@@ -25,7 +25,7 @@ mire build main.mir --debug -O0
 
 ## Reading arguments
 
-`env_args()` returns the command line as a `vec[str]`, program name first.
+`env::args()` returns the command line as a `vec[str]`, program name first.
 `cli::parse` turns flags into a map.
 
 ```mire
@@ -35,7 +35,7 @@ load mire::map
 load mire::vec
 
 pub fn main: () {
-    set opts = cli::parse(env_args())
+    set opts = cli::parse(env::args())
     set target = map::get::str(opts "out")
     if target == "" {
         dasu("nothing to do; pass --out <path>")
@@ -91,7 +91,7 @@ error, not a formatting choice. Bind to a variable first:
 
 ```mire
 set key = "a-very-long-key-name-goes-here"
-if ed25519::public::verify_file(key sig_path data_path) { dasu("ok") }
+if ed25519::public::verify::file(key sig_path data_path) { dasu("ok") }
 ```
 
 **3. A value moves when passed without `&`.** Using it again is a compile

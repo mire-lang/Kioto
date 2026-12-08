@@ -72,7 +72,7 @@ only. `isqrt` truncates, and `factorial` of anything above 20 overflows.
 ## `float` — float helpers
 
 `abs`, `sign`, `min`, `max`, `copysign`, `trunc`, `fract`, `ceil`, `floor`,
-`round`, `ulp`, `epsilon`, `integral_magnitude`.
+`round`, `ulp`, `epsilon`, `integral::magnitude`.
 
 `ulp` is the spacing of representable values at the argument, and `epsilon`
 the platform's machine epsilon. Both are the tools for a tolerance that is

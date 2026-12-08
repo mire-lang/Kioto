@@ -36,16 +36,16 @@ cons PAL_SEEK_BEGIN = 0 :i32
 cons PAL_SEEK_CURRENT = 1 :i32
 cons PAL_SEEK_END = 2 :i32
 
-pub fn open_read: () :i32 { return 1 :i32 }
-pub fn open_write: () :i32 { return 2 :i32 }
-pub fn open_create: () :i32 { return 4 :i32 }
-pub fn open_truncate: () :i32 { return 8 :i32 }
-pub fn open_append: () :i32 { return 16 :i32 }
-pub fn seek_begin: () :i32 { return 0 :i32 }
-pub fn seek_current: () :i32 { return 1 :i32 }
-pub fn seek_end: () :i32 { return 2 :i32 }
+pub fn open::read: () :i32 { return 1 :i32 }
+pub fn open::write: () :i32 { return 2 :i32 }
+pub fn open::create: () :i32 { return 4 :i32 }
+pub fn open::truncate: () :i32 { return 8 :i32 }
+pub fn open::append: () :i32 { return 16 :i32 }
+pub fn seek::begin: () :i32 { return 0 :i32 }
+pub fn seek::current: () :i32 { return 1 :i32 }
+pub fn seek::end: () :i32 { return 2 :i32 }
 
-// PAL error codes (pal.h pal_error_code_t). fs::last_error() returns these.
+// The error codes the platform layer reports. fs::last::error() returns these.
 
 // Whether anything exists at path, of any kind. False for a path whose parent
 // does not exist, and false for a dangling symlink.
@@ -55,7 +55,7 @@ pub fn exists: (path :&str) :bool {
 
 // Whether path is a regular file. Directories and symlinks are false; use
 // fs::exists for the any-kind question.
-pub fn is_file: (path :&str) :bool {
+pub fn is::file: (path :&str) :bool {
     return pal_fs_is_file(path)
 }
 
@@ -70,7 +70,7 @@ pub fn read: (path :&str) :str {
 // Writes data to path, creating it and truncating whatever was there. The
 // value is borrowed, not moved, so the caller keeps its string. Returns true
 // only if the file was opened and the whole of data reached it; on false,
-// fs::last_error() holds the PAL code. A caller that ignores the result will
+// fs::last::error() holds the platform's error code. A caller that ignores the result will
 // not know the write did not happen, so check it. There is no append variant
 // at this level; open a file and seek to the end for that.
 pub fn write: (path :&str, data :&str) :bool {
@@ -89,18 +89,18 @@ pub fn write: (path :&str, data :&str) :bool {
 }
 
 // Unlinks a single file. For anything recursive, or to remove a directory at
-// all, use fs::remove and fs::remove_all, which report a proper error code.
+// all, use fs::remove and fs::remove::all, which report a proper error code.
 pub fn drop: (path :&str) :bool {
     return pal_fs_unlink(path)
 }
 
-// ── remove / remove_all (capability-based, symlinks never followed) ─────────
+// ── remove / remove::all (capability-based, symlinks never followed) ─────────
 // pal_root_remove unlinks a SINGLE entry (file, symlink, or empty dir) relative
 // to a root handle; a trailing symlink is unlinked, never followed. We open the
 // root on the target's PARENT directory and pass the basename (plus descendants
-// during recursion) as the relative path, so every PAL call re-validates inside
-// the sandbox. Recursive removal is composed here over pal_dir_open +
-// pal_root_remove — never in PAL.
+// during recursion) as the relative path, so every platform call re-validates
+// inside the sandbox. Recursive removal is composed here over the directory
+// and root calls — never in one platform call.
 
 // Private: recursively remove everything under `rel` inside `root`.
 fn fs_remove_recursive: (root :i64, rel :&str) :bool {
@@ -130,7 +130,7 @@ fn fs_remove_recursive: (root :i64, rel :&str) :bool {
 
 // Remove a single entry (file, symlink, or empty directory). A symlink is
 // unlinked — never followed — even when it points outside the path's parent.
-// Returns false and leaves fs::last_error() set to the PAL error code
+// Returns false and leaves fs::last::error() set to the platform's error code
 // (PAL_ERR_NOT_EMPTY for a non-empty directory).
 pub fn remove: (path :&str) :bool {
     set root = rt_pal_root_open(fs::path::dir(path))
@@ -145,7 +145,7 @@ pub fn remove: (path :&str) :bool {
 // Recursively remove a file, symlink, or directory tree. Intermediate and
 // trailing symlinks are never followed (the sandbox rejects them); a symlink
 // inside the tree is deleted without entering its target.
-pub fn remove_all: (path :&str) :bool {
+pub fn remove::all: (path :&str) :bool {
     set root = rt_pal_root_open(fs::path::dir(path))
     if root <= 0 {
         return false
@@ -155,9 +155,9 @@ pub fn remove_all: (path :&str) :bool {
     return ok
 }
 
-// Last PAL error code from a failed fs operation (see PAL_ERR_* above).
+// Last error code from a failed fs operation (see PAL_ERR_* above).
 // Read immediately after a failed call; 0 (PAL_ERR_OK) means no error.
-pub fn last_error: () :i64 {
+pub fn last::error: () :i64 {
     return pal_last_error()
 }
 
@@ -193,7 +193,7 @@ pub fn list: (path :&str) :vec[str] {
 // the parent does not exist, or the directory already does. There is no -p and
 // no already-exists tolerance, because a silent recursive mkdir hides the
 // mistake that caused the missing parent. Note also that a false result leaves
-// fs::last_error() at PAL_ERR_OK, so there is no code telling the two apart.
+// fs::last::error() at PAL_ERR_OK, so there is no code telling the two apart.
 // Write a test before relying on either.
 pub fn mkdir: (path :&str) :bool {
     return pal_fs_mkdir(path)
@@ -205,6 +205,10 @@ pub fn path: () {
     // the first part does not already end in one. An absolute second part is
     // appended, not honoured, so join never escapes the root on its own.
     pub fn join: (a :&str, b :&str) :&str {
+        // An empty first fragment contributes nothing, not a root separator.
+        if len(a) == 0 {
+            return b
+        }
         set last = rt_strings_char_at(a, len(a) - 1)
         if last == 47 {
             return rt_string_concat(a, b)
@@ -214,11 +218,15 @@ pub fn path: () {
     }
 
     // The directory part of a path, or "." when there is no separator. The
-    // separator itself is not included.
+    // separator itself is not included. A leading separator is still a
+    // separator, so dir("/abc") is "/" and dir("/") is "/".
     pub fn dir: (path :&str) :&str {
         set i = len(path) - 1 :i64 mut
-        while i > 0 {
+        while i >= 0 {
             if rt_strings_char_at(path, i) == 47 {
+                if i == 0 {
+                    return "/"
+                }
                 return rt_strings_substr(path, 0, i)
             }
             set i = i - 1
@@ -226,12 +234,17 @@ pub fn path: () {
         return "."
     }
 
-    // The last component of a path, separators not included.
+    // The last component of a path, separators not included. A trailing
+    // separator leaves no component, and "/" has no component either.
     pub fn name: (path :&str) :&str {
-        set i = len(path) - 1 :i64 mut
-        while i > 0 {
+        set n = len(path)
+        set i = n - 1 :i64 mut
+        while i >= 0 {
             if rt_strings_char_at(path, i) == 47 {
-                return rt_strings_substr(path, i + 1, len(path))
+                if i == n - 1 {
+                    return ""
+                }
+                return rt_strings_substr(path, i + 1, n - i - 1)
             }
             set i = i - 1
         }
@@ -240,13 +253,16 @@ pub fn path: () {
 
     // The extension of the last component, dot included, or the empty string
     // when there is none. A leading dot is not an extension: ".gitignore" has
-    // none.
+    // none, and neither do the relative components "." and "..".
     pub fn ext: (path :&str) :&str {
         set n = fs::path::name(path)
+        if n == "." || n == ".." {
+            return ""
+        }
         set i = len(n) - 1 :i64 mut
         while i > 0 {
             if rt_strings_char_at(n, i) == 46 {
-                return rt_strings_substr(n, i, len(n))
+                return rt_strings_substr(n, i, len(n) - i)
             }
             set i = i - 1
         }
@@ -275,7 +291,7 @@ pub fn dir: () {
 
     // Advances the iterator and writes the next entry name into entry, which
     // must already have room for max_len bytes: strings::repeat("\0" max_len)
-    // is the shape to use. max_len is passed through to the PAL rather than
+    // is the shape to use. max_len is passed through to the platform layer rather than
     // assumed, so a long name reports the overflow instead of being written
     // past the end of the buffer, and the same rule as fs::file::read applies
     // here. False once the directory is exhausted.
@@ -376,8 +392,8 @@ pub fn file: () {
 // ══ SANDBOX ══════════════════════════════════════════════════
 // Every absolute-path function in this module — exists, read, write, remove,
 // list, chmod, and root::open — is gated by the same policy, enforced in the
-// PAL rather than here so that a program declaring its own externs meets the
-// same check. The policy is: a path must stay inside the sandbox root.
+// platform layer rather than here so that a program declaring its own externs meets
+// the same check. The policy is: a path must stay inside the sandbox root.
 //
 // The root defaults to the working directory, so the common case (a program
 // working on files next to itself) needs no setup, and a path like /etc/passwd
@@ -423,7 +439,7 @@ pub fn file: () {
 // dominate what a tool does with its home, and keeping the write surface small
 // is what makes the exception defensible.
 //
-// NOTE ON STYLE. The functions below call the PAL externs directly rather than
+// NOTE ON STYLE. The functions below call the platform layer directly rather than
 // the fs:: wrappers above. That is deliberate and matches the existing
 // fs::sandbox and fs::unrestricted sections: a reference to fs::x from inside
 // this module does not resolve at link time, so going through the wrappers would
@@ -445,7 +461,7 @@ pub fn owl: () {
 
     // Authorises exactly one directory as writable in addition to the project
     // root. Idempotent, and it must be called before any store operation:
-    // afterwards the operations here are ordinary PAL calls, with no separate
+    // afterwards the operations here are ordinary platform calls, with no separate
     // check to forget.
     pub fn authorise: (path :&str) {
         use rt_sbx_set_tool_home(path)
@@ -465,7 +481,7 @@ pub fn owl: () {
     }
 
     // <store>/<name>@<version>
-    pub fn pkg_dir: (name :&str, version :&str) :str {
+    pub fn pkg::dir: (name :&str, version :&str) :str {
         set id = strings::concat(strings::concat(name "@") version) :str mut
         set root = use! fs::owl::store() :str mut
         return use! fs::path::join(root id) :str
@@ -492,7 +508,7 @@ pub fn owl: () {
             set at_end = i == n :bool mut
             set c = 0 :i64 mut
             if !at_end {
-                set c = strings::char_at(path i) :i64 mut
+                set c = strings::char::at(path i) :i64 mut
             }
             if at_end || c == 47 {
                 /! The leading "/" produces an empty segment at i == 0. That is
@@ -506,8 +522,8 @@ pub fn owl: () {
                         never attempted is a directory that silently does not
                         exist. !/
                     set seg = strings::substr(path seg_start i - seg_start) :str mut
-                    set lvl = use! fs::owl::build_level(path seg_start i seg) :str mut
-                    if !use! fs::owl::ensure_level(lvl) { return false :bool }
+                    set lvl = use! fs::owl::build::level(path seg_start i seg) :str mut
+                    if !use! fs::owl::ensure::level(lvl) { return false :bool }
                 }
                 set seg_start = i + 1 :i64 mut
             }
@@ -526,7 +542,7 @@ pub fn owl: () {
     // both "created" and "already exists" and reports neither, so the single
     // unambiguous failure is a path that exists as a FILE, which can never become
     // a directory.
-    pub fn ensure_level: (lvl :&str) :bool {
+    pub fn ensure::level: (lvl :&str) :bool {
         if pal_fs_mkdir(lvl) { return true :bool }
         if pal_fs_is_file(lvl) { return false :bool }
         return true :bool
@@ -534,7 +550,7 @@ pub fn owl: () {
 
     // "/a/b/c" up to and including the segment at [seg_start, seg_end). Copies
     // the prefix out of the original path so nothing depends on an earlier concat.
-    pub fn build_level: (path :&str, seg_start :i64, seg_end :i64, seg :&str) :str {
+    pub fn build::level: (path :&str, seg_start :i64, seg_end :i64, seg :&str) :str {
         if seg_start == 0 {
             /! Absolute, first level: "/" + seg. !/
             return strings::concat(strings::substr(path 0 1) seg) :str
@@ -571,8 +587,8 @@ pub fn owl: () {
     // dependency gets discovered at link time instead of at install time. The
     // marker file is written last, so its presence means every payload file
     // landed first.
-    pub fn is_installed: (name :&str, version :&str) :bool {
-        set dir = use! fs::owl::pkg_dir(name version) :str mut
+    pub fn is::installed: (name :&str, version :&str) :bool {
+        set dir = use! fs::owl::pkg::dir(name version) :str mut
         if !pal_fs_exists(dir) { return false :bool }
         if pal_fs_is_file(dir) { return false :bool }
         set marker = use! fs::path::join(dir ".owl-installed") :str mut
@@ -585,8 +601,8 @@ pub fn owl: () {
     // install visible, so writing it early advertises a package that is not
     // there yet — and nothing else in the system will go looking for a
     // half-populated directory.
-    pub fn mark_installed: (name :&str, version :&str) :bool {
-        set dir = use! fs::owl::pkg_dir(name version) :str mut
+    pub fn mark::installed: (name :&str, version :&str) :bool {
+        set dir = use! fs::owl::pkg::dir(name version) :str mut
         /! Create the directory here rather than assuming the installer did. The
             marker is the thing that makes an install visible, and writing it into
             a directory that does not exist has to fail loudly rather than leave
@@ -602,8 +618,8 @@ pub fn owl: () {
     // layering onto a broken directory. Called when an install fails after some
     // files were already written.
     pub fn discard: (name :&str, version :&str) :bool {
-        set dir = use! fs::owl::pkg_dir(name version) :str mut
-        return fs::remove_all(dir) :bool
+        set dir = use! fs::owl::pkg::dir(name version) :str mut
+        return fs::remove::all(dir) :bool
     }
 
     // Every installed package as "<name>@<version>". Order is whatever the
@@ -652,7 +668,7 @@ pub fn owl: () {
     // This is what a dependency without a pinned version resolves to, and it is
     // a LOOKUP rather than a stored alias on purpose: "latest" has to track what
     // is on disk, not be a directory that can drift away from it.
-    pub fn latest_installed: (name :&str) :str {
+    pub fn latest::installed: (name :&str) :str {
         set vs = use! fs::owl::versions(name) :vec[str] mut
         set best = "" :str mut
         set i = 0 :i64 mut
@@ -675,8 +691,8 @@ pub fn owl: () {
             set ai = 0 :i64 mut
             set bi = 0 :i64 mut
             while true {
-                set an = use! fs::owl::ordering::num_at(a ai) :i64 mut
-                set bn = use! fs::owl::ordering::num_at(b bi) :i64 mut
+                set an = use! fs::owl::ordering::num::at(a ai) :i64 mut
+                set bn = use! fs::owl::ordering::num::at(b bi) :i64 mut
                 if an > bn { return true :bool }
                 if an < bn { return false :bool }
                 set ai = use! fs::owl::ordering::skip(a ai) :i64 mut
@@ -692,13 +708,13 @@ pub fn owl: () {
         // 1.2.0 rather than as something enormous. Leading zeros and a missing
         // component both read as 0, which matches how a resolver treats an
         // unspecified version.
-        pub fn num_at: (v :&str, from :i64) :i64 {
+        pub fn num::at: (v :&str, from :i64) :i64 {
             set n = strings::len(v) :i64 mut
             set i = from :i64 mut
             set acc = 0 :i64 mut
             set digits = 0 :i64 mut
             while i < n {
-                set c = strings::char_at(v i) :i64 mut
+                set c = strings::char::at(v i) :i64 mut
                 if c < 48 || c > 57 { break }
                 set acc = acc * 10 + (c - 48) :i64 mut
                 set digits += 1
@@ -713,7 +729,7 @@ pub fn owl: () {
             set n = strings::len(v) :i64 mut
             set i = from :i64 mut
             while i < n {
-                set c = strings::char_at(v i) :i64 mut
+                set c = strings::char::at(v i) :i64 mut
                 if c < 48 || c > 57 {
                     set i += 1
                     break
@@ -729,7 +745,7 @@ pub fn sandbox: () {
     // The root the policy is currently enforcing, or the empty string when it
     // is denying every absolute path. Defaults to the working directory,
     // captured the first time the policy is consulted.
-    pub fn get_root: () :str {
+    pub fn get::root: () :str {
         return rt_sbx_get_root()
     }
 
@@ -741,13 +757,13 @@ pub fn sandbox: () {
     // Process-wide, not per-thread. The sandbox is a property of the program,
     // and two threads disagreeing about what the sandbox is would itself be a
     // vulnerability. Call it once during start-up.
-    pub fn set_root: (path :&str) {
+    pub fn set::root: (path :&str) {
         use pal_sbx_set_root(path)
     }
 
-    // Denies every absolute path until set_root is called again. Only useful
+    // Denies every absolute path until set::root is called again. Only useful
     // for a program that intends to use fs::unrestricted::* exclusively.
-    pub fn deny_all: () {
+    pub fn deny::all: () {
         use pal_sbx_set_root("")
     }
 
@@ -764,18 +780,18 @@ pub fn sandbox: () {
         return pal_sbx_reason()
     }
 
-    pub fn reason_text: () :str {
+    pub fn reason::text: () :str {
         return rt_sbx_reason_text()
     }
 
     // The path that was denied.
-    pub fn denied_path: () :str {
+    pub fn denied::path: () :str {
         return rt_sbx_detail()
     }
 
     // How many times fs::unrestricted::enter has been called without a matching
     // exit on this thread. Anything above zero means the policy is suspended.
-    pub fn unsafe_depth: () :i64 {
+    pub fn unsafe::depth: () :i64 {
         return pal_sbx_unsafe_depth()
     }
 }
@@ -801,7 +817,7 @@ cons PAL_SBX_DENY_ESCAPE = 3 :i64
 cons PAL_SBX_DENY_TRAVERSAL = 4 :i64
 cons PAL_SBX_DENY_SYMLINK = 5 :i64
 
-// The PAL error codes fs::last_error returns. Append-only for the same reason.
+// The PAL error codes fs::last::error returns. Append-only for the same reason.
 cons PAL_ERR_OK = 0 :i64
 cons PAL_ERR_NOT_FOUND = 1 :i64
 cons PAL_ERR_PERMISSION = 2 :i64
@@ -815,25 +831,25 @@ cons PAL_ERR_INVALID_HANDLE = 9 :i64
 cons PAL_ERR_OWNERSHIP = 10 :i64
 cons PAL_ERR_NOT_EMPTY = 11 :i64
 
-pub fn reason_none: () :i64 { return 0 }
-pub fn reason_no_root: () :i64 { return 1 }
-pub fn reason_absolute: () :i64 { return 2 }
-pub fn reason_escape: () :i64 { return 3 }
-pub fn reason_traversal: () :i64 { return 4 }
-pub fn reason_symlink: () :i64 { return 5 }
+pub fn reason::none: () :i64 { return 0 }
+pub fn reason::no::root: () :i64 { return 1 }
+pub fn reason::absolute: () :i64 { return 2 }
+pub fn reason::escape: () :i64 { return 3 }
+pub fn reason::traversal: () :i64 { return 4 }
+pub fn reason::symlink: () :i64 { return 5 }
 
-pub fn err_ok: () :i64 { return 0 }
-pub fn err_not_found: () :i64 { return 1 }
-pub fn err_permission: () :i64 { return 2 }
-pub fn err_io: () :i64 { return 3 }
-pub fn err_invalid: () :i64 { return 4 }
-pub fn err_no_mem: () :i64 { return 5 }
-pub fn err_busy: () :i64 { return 6 }
-pub fn err_unsupported: () :i64 { return 7 }
-pub fn err_already_exists: () :i64 { return 8 }
-pub fn err_invalid_handle: () :i64 { return 9 }
-pub fn err_ownership: () :i64 { return 10 }
-pub fn err_not_empty: () :i64 { return 11 }
+pub fn err::ok: () :i64 { return 0 }
+pub fn err::not::found: () :i64 { return 1 }
+pub fn err::permission: () :i64 { return 2 }
+pub fn err::io: () :i64 { return 3 }
+pub fn err::invalid: () :i64 { return 4 }
+pub fn err::no::mem: () :i64 { return 5 }
+pub fn err::busy: () :i64 { return 6 }
+pub fn err::unsupported: () :i64 { return 7 }
+pub fn err::already::exists: () :i64 { return 8 }
+pub fn err::invalid::handle: () :i64 { return 9 }
+pub fn err::ownership: () :i64 { return 10 }
+pub fn err::not::empty: () :i64 { return 11 }
 
 // ══ UNSAFE ══════════════════════════════════════════════════
 // The escape hatch, named so that a reader of the source sees it. Each
@@ -886,8 +902,8 @@ pub fn unrestricted: () {
         return out
     }
 
-    // fs::is_file with the sandbox suspended.
-    pub fn is_file: (path :&str) :bool {
+    // fs::is::file with the sandbox suspended.
+    pub fn is::file: (path :&str) :bool {
         set was = fs::unrestricted::enter()
         set out = pal_fs_is_file(path)
         use pal_sbx_set_unsafe(was)
@@ -905,7 +921,7 @@ pub fn unrestricted: () {
     }
 
     // Removes a single entry with the sandbox suspended. Symlinks are
-    // unlinked, never followed. Use fs::remove_all for recursion, and note
+    // unlinked, never followed. Use fs::remove::all for recursion, and note
     // that it composes pal_root_remove under an already-open root, so it does
     // not need the escape hatch to work inside the sandbox.
     pub fn remove: (path :&str) :bool {
