@@ -31,7 +31,7 @@ load kioto::strings
 load mire::vec
 
 pub fn main: () {
-    set args = env_args()
+    set args = env::args()
     if vec::len(args) < 2 {
         dasu("usage: greet <name>")
         return

@@ -11,11 +11,11 @@ it contradicts itself.
 value, written as a block:
 
 ```mire
-pub fn strings {
-    pub fn upper: (s :&str) :str { ... }
-    pub fn starts {
-        pub fn with: (s :&str, prefix :&str) :bool { ... }
-    }
+// in modules/strings/mod.mr
+pub fn upper: (s :&str) :str { ... }
+
+pub fn starts: () {
+    pub fn with: (s :&str, prefix :&str) :bool { ... }
 }
 ```
 
@@ -39,11 +39,17 @@ So a rule of thumb rather than a rule: if a qualifier would be redundant
 because there is exactly one of the thing, it is left off. That is why
 `replace::all` has a qualifier and `upper` does not.
 
-## Underscores, not camelCase
+## No name carries an underscore
 
-Every name is `lower_snake_case`: `strip`, `substring_index`, `is_empty`.
-Acronyms are not capitalised, so `sha256`, `ed25519` and `b64` are lowercase
-as written.
+A name says which namespace it belongs to, and the segments are joined with
+`::`. **No public name carries an underscore**: the byte at an index is
+`char::at`, the conversion out of a byte is `from::byte`, and the shape
+question is `is::empty`.
+
+The rule is mechanical — each `_` of a name became `::` — so a name reads the
+same way everywhere it appears. Acronyms are not capitalised, so `sha256`,
+`ed25519` and `b64` are lowercase as written, and the few camelCase names
+(`isNan`, `isInf`, `toBits`) are the ones that were camelCase before.
 
 ## A module reached by its own name, except when it is not
 
@@ -77,7 +83,7 @@ rather than `pi()`.
 
 A `cons` is not readable across a package boundary, so anything a consumer
 needs is a zero-argument function: `consts::pi()`, `net::PAL::SOCKET::TCP()`,
-`float::is_nan(x)`. Calling one as a bare value reports `Unknown function`.
+`float::isNan(x)`. Calling one as a bare value reports `Unknown function`.
 
 The same applies to protocol and flag words. `proc::run::create` takes its
 flags as an `i32`, and `PAL_SPAWN_WAIT` is the value `1` — a consumer has to

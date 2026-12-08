@@ -124,8 +124,8 @@ and does not wrap it.
 
 ### No macros
 
-Kioto defines no macros. `owl.toml` lists five names — `assert`, `assert_eq`,
-`assert_ne`, `dbg`, `trace_i64` — under `[security] macros`, but all five are
+Kioto defines no macros. `owl.toml` lists five names — `assert`, `assert::eq`,
+`assert::ne`, `dbg`, `trace::i64` — under `[security] macros`, but all five are
 defined in `mire/src/aux/macros/`. The list is an allowlist of what project code
 may invoke, not a declaration of what Kioto provides.
 
@@ -196,9 +196,9 @@ one is also recorded at the symbol it affects.
   and there is no signing entry point that takes a public key — so a program
   cannot both derive a public key and sign with it. See
   [Signing](modules/crypto.md#signing).
-- **`env::args(argc, argv)` is not reachable from Mire.** It needs the raw C
-  `argc`/`argv` pair that `main` receives, and Mire's `main` takes no
-  parameters. Use the `env_args()` builtin, which reads them itself.
+- **`env::args::raw(argc, argv)` is not reachable from Mire.** It needs the raw
+  C `argc`/`argv` pair that `main` receives, and Mire's `main` takes no
+  parameters. Use the `env::args()` builtin, which reads them itself.
 - **A `cons` is invisible across a package boundary.** Constants a consumer
   needs are exposed as zero-argument functions instead — `consts::pi()`,
   `crypto::random::secure::seed`, `net::PAL::SOCKET::TCP()`. Reading one as a

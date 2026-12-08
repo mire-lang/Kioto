@@ -10,7 +10,7 @@ load mire::map
 load mire::vec
 
 pub fn main: () {
-    set opts = cli::parse(env_args())
+    set opts = cli::parse(env::args())
     set verbose = map::has(opts "verbose")
     set out = map::get::str(opts "out")
     if verbose {
