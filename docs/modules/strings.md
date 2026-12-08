@@ -2,7 +2,7 @@
 
 Every function here works on **bytes**. That is the whole design, and it is
 the thing to internalise before reading the tables: a `str` in Mire is a byte
-sequence, `strings::len` counts bytes, and `strings::char_at` returns a byte
+sequence, `strings::len` counts bytes, and `strings::char::at` returns a byte
 value even though its name suggests a character.
 
 The consequence is that text is never corrupted — a multi-byte UTF-8 sequence
@@ -41,10 +41,10 @@ number, so it can be compared, and adding one to it accidentally is easy.
 clamped rather than checked, so an out-of-range request returns the shorter
 string instead of failing — including a negative start, which clamps to zero.
 
-`char_at(s, index)` returns the **byte** at an index, as an `i64`. On ASCII
+`char::at(s, index)` returns the **byte** at an index, as an `i64`. On ASCII
 that is the character; on anything else it is one byte of a multi-byte
 sequence, and the useful values are the continuation bytes of `0x80`–`0xBF`.
-There is no `char_at` that walks codepoints.
+There is no `char::at` that walks codepoints.
 
 `repeat(s, n)` builds a string of `n` copies, and is the way to make room
 before a PAL write: `strings::repeat("\0" 256)`.

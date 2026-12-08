@@ -1,4 +1,4 @@
-// Per-symbol suite: kioto::crypto::checksum::{text,file,store_get,store_put,verify}
+// Per-symbol suite: kioto::crypto::checksum::{text,file,store::get,store::put,verify}
 //
 // text and file hash with SHA-512. The store is a `key = value` line file;
 // put replaces a key in place and preserves unrelated lines.
@@ -29,8 +29,8 @@ pub fn file_success_matches_text_bytes: () :bool {
 pub fn store_put_then_get_roundtrips: () :bool {
     set dir = use! harness::fixture_dir("crypto/checksum", "store-roundtrip")
     set store = fs::path::join(dir, "checksums.txt")
-    set put = crypto::checksum::store_put(store, "lib", "deadbeef")
-    set got = crypto::checksum::store_get(store, "lib")
+    set put = crypto::checksum::store::put(store, "lib", "deadbeef")
+    set got = crypto::checksum::store::get(store, "lib")
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check("checksum/store/put", put) { set ok = false }
@@ -42,11 +42,11 @@ pub fn store_put_then_get_roundtrips: () :bool {
 pub fn store_put_replaces_a_key_and_preserves_others: () :bool {
     set dir = use! harness::fixture_dir("crypto/checksum", "store-replace")
     set store = fs::path::join(dir, "checksums.txt")
-    use crypto::checksum::store_put(store, "lib", "aaa")
-    use crypto::checksum::store_put(store, "other", "ccc")
-    use crypto::checksum::store_put(store, "lib", "bbb")
-    set lib_value = crypto::checksum::store_get(store, "lib")
-    set other_value = crypto::checksum::store_get(store, "other")
+    use crypto::checksum::store::put(store, "lib", "aaa")
+    use crypto::checksum::store::put(store, "other", "ccc")
+    use crypto::checksum::store::put(store, "lib", "bbb")
+    set lib_value = crypto::checksum::store::get(store, "lib")
+    set other_value = crypto::checksum::store::get(store, "other")
     set content = fs::read(store)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
@@ -60,10 +60,10 @@ pub fn store_put_replaces_a_key_and_preserves_others: () :bool {
 pub fn store_get_limit_missing_file_and_key: () :bool {
     set dir = use! harness::fixture_dir("crypto/checksum", "store-missing")
     set store = fs::path::join(dir, "absent.txt")
-    set missing_file = crypto::checksum::store_get(store, "lib")
+    set missing_file = crypto::checksum::store::get(store, "lib")
     set wrote = fs::write(fs::path::join(dir, "present.txt"), "lib = aaa\n")
     set present = fs::path::join(dir, "present.txt")
-    set missing_key = crypto::checksum::store_get(present, "nope")
+    set missing_key = crypto::checksum::store::get(present, "nope")
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check("checksum/store/present-wrote", wrote) { set ok = false }
@@ -76,7 +76,7 @@ pub fn store_get_limit_missing_file_and_key: () :bool {
 pub fn verify_success_and_failure: () :bool {
     set dir = use! harness::fixture_dir("crypto/checksum", "verify")
     set store = fs::path::join(dir, "checksums.txt")
-    use crypto::checksum::store_put(store, "lib", "abc123")
+    use crypto::checksum::store::put(store, "lib", "abc123")
     set hit = crypto::checksum::verify(store, "lib", "abc123")
     set miss = crypto::checksum::verify(store, "lib", "other")
     use! harness::fixture_cleanup(dir)
@@ -90,7 +90,7 @@ pub fn verify_success_and_failure: () :bool {
 pub fn verify_anomaly_empty_expected_is_false: () :bool {
     set dir = use! harness::fixture_dir("crypto/checksum", "verify-empty")
     set store = fs::path::join(dir, "checksums.txt")
-    use crypto::checksum::store_put(store, "lib", "abc123")
+    use crypto::checksum::store::put(store, "lib", "abc123")
     set got = crypto::checksum::verify(store, "lib", "")
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut

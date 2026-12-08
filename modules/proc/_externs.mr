@@ -15,10 +15,10 @@ load mire::pal::tty
 pub fn pal_proc_create: (cmd :&str, args :vec[str], flags :i64, stdin_ch :i64, stdout_ch :i64, stderr_ch :i64) :i64 {
     return mire::pal::proc::create(cmd, args, flags, stdin_ch, stdout_ch, stderr_ch)
 }
-pub fn pal_proc_spawn_wait: () :i64 { return mire::pal::proc::spawn_wait() }
-pub fn pal_proc_wait: (id :i64) :i64 { return mire::pal::proc::wait_child(id) }
-pub fn pal_proc_close: (id :i64) { mire::pal::proc::close_child(id) }
-pub fn pal_proc_kill: (id :i64) :bool { return mire::pal::proc::kill_child(id) }
+pub fn pal_proc_spawn_wait: () :i64 { return mire::pal::proc::spawn::wait() }
+pub fn pal_proc_wait: (id :i64) :i64 { return mire::pal::proc::wait::child(id) }
+pub fn pal_proc_close: (id :i64) { mire::pal::proc::close::child(id) }
+pub fn pal_proc_kill: (id :i64) :bool { return mire::pal::proc::kill::child(id) }
 pub fn pal_proc_stdin: (id :i64) :i64 { return mire::pal::proc::stdin(id) }
 pub fn pal_proc_stdout: (id :i64) :i64 { return mire::pal::proc::stdout(id) }
 pub fn pal_proc_stderr: (id :i64) :i64 { return mire::pal::proc::stderr(id) }
@@ -26,14 +26,14 @@ pub fn pal_proc_capture: (cmd :&str, args :vec[str]) :str {
     return mire::pal::proc::capture(cmd, args)
 }
 pub fn pal_proc_capture_in: (cmd :&str, args :vec[str], cwd :&str) :str {
-    return mire::pal::proc::capture_in(cmd, args, cwd)
+    return mire::pal::proc::capture::in(cmd, args, cwd)
 }
 pub fn pal_proc_capture_merged: (cmd :&str, args :vec[str], cwd :&str) :str {
-    return mire::pal::proc::capture_merged(cmd, args, cwd)
+    return mire::pal::proc::capture::merged(cmd, args, cwd)
 }
-pub fn pal_proc_last_exit: () :i64 { return mire::pal::proc::last_exit_status() }
-pub fn pal_proc_shell: (command :&str) :str { return mire::pal::proc::shell_run(command) }
-pub fn pal_proc_shell_status: () :i64 { return mire::pal::proc::shell_run_status() }
+pub fn pal_proc_last_exit: () :i64 { return mire::pal::proc::last::exit::status() }
+pub fn pal_proc_shell: (command :&str) :str { return mire::pal::proc::shell::run(command) }
+pub fn pal_proc_shell_status: () :i64 { return mire::pal::proc::shell::run::status() }
 pub fn pal_tty_read_line: (buffer :&mut str, capacity :i64) :i64 {
-    return mire::pal::tty::read_line(buffer, capacity)
+    return mire::pal::tty::read::line(buffer, capacity)
 }

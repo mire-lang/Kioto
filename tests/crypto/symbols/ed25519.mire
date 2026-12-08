@@ -6,7 +6,7 @@
 // NUL-free signature, and the frequency of truncated ones is logged instead
 // of being asserted away.
 //
-// verify_b64 / verify_file need a base64 public key, which this API cannot
+// verify::b64 / verify::file need a base64 public key, which this API cannot
 // export yet; only their empty-input guards are tested.
 
 load kioto
@@ -101,9 +101,9 @@ pub fn verify_anomaly_empty_signature_is_false: () :bool {
 @[test]
 pub fn verify_b64_and_file_limit_empty_inputs: () :bool {
     set ok = true :bool mut
-    if !use! harness::check_false("ed25519/verify_b64/empty-key", crypto::sign::ed25519::public::verify_b64("", "data", "sig")) { set ok = false }
-    if !use! harness::check_false("ed25519/verify_b64/empty-sig", crypto::sign::ed25519::public::verify_b64("key", "data", "")) { set ok = false }
-    if !use! harness::check_false("ed25519/verify_file/empty-key", crypto::sign::ed25519::public::verify_file("", "data", "sig")) { set ok = false }
+    if !use! harness::check_false("ed25519/verify::b64/empty-key", crypto::sign::ed25519::public::verify::b64("", "data", "sig")) { set ok = false }
+    if !use! harness::check_false("ed25519/verify::b64/empty-sig", crypto::sign::ed25519::public::verify::b64("key", "data", "")) { set ok = false }
+    if !use! harness::check_false("ed25519/verify::file/empty-key", crypto::sign::ed25519::public::verify::file("", "data", "sig")) { set ok = false }
     return ok
 }
 
@@ -111,7 +111,7 @@ pub fn verify_b64_and_file_limit_empty_inputs: () :bool {
 pub fn raw_b64_from_pem_anomaly_missing_file_is_empty: () :bool {
     set dir = use! harness::fixture_dir("crypto/ed25519", "pem")
     set path = fs::path::join(dir, "missing.pem")
-    set got = crypto::sign::ed25519::public::raw_b64_from_pem(path)
+    set got = crypto::sign::ed25519::public::raw::b64::from::pem(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_str("ed25519/pem/missing", got, "") { set ok = false }

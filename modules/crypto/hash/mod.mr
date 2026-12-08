@@ -15,12 +15,12 @@ pub fn sha512: (msg :&str) :str {
 
 // File variants read the whole file binary-safely (embedded NULs preserved),
 // so they hash tarballs and other opaque payloads correctly.
-pub fn sha256_file: (path :&str) :str {
+pub fn file::sha256: (path :&str) :str {
     return rt_crypto_sha256_file_hex(path)
 }
 
 // SHA-512 of a file's bytes, lowercase hex. Reads the whole file, so the
 // cost is the file size.
-pub fn sha512_file: (path :&str) :str {
+pub fn file::sha512: (path :&str) :str {
     return rt_crypto_sha512_file_hex(path)
 }

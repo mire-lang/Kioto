@@ -40,7 +40,7 @@ pub fn rt_pal_file_close: (file :i64) { mire::pal::file::close(file) }
 
 pub fn rt_pal_dir_open: (root :i64, path :&str) :i64 { return mire::pal::dir::open(root, path) }
 pub fn rt_pal_dir_next_name: (dir :i64, out :&mut str, cap :i64) :i64 {
-    return mire::pal::dir::next_name(dir, out, cap)
+    return mire::pal::dir::next::name(dir, out, cap)
 }
 pub fn rt_pal_dir_close: (dir :i64) { mire::pal::dir::close(dir) }
 
@@ -49,22 +49,22 @@ pub fn pal_fs_mkdir: (path :&str) :bool { return mire::pal::fs::mkdir(path) }
 pub fn pal_fs_rmdir: (path :&str) :bool { return mire::pal::fs::rmdir(path) }
 pub fn pal_fs_unlink: (path :&str) :bool { return mire::pal::fs::unlink(path) }
 pub fn pal_fs_remove: (path :&str) :bool { return mire::pal::fs::remove(path) }
-pub fn pal_fs_is_file: (path :&str) :bool { return mire::pal::fs::is_file(path) }
+pub fn pal_fs_is_file: (path :&str) :bool { return mire::pal::fs::is::file(path) }
 pub fn pal_fs_chmod: (path :&str, mode :&str) :bool { return mire::pal::fs::chmod(path, mode) }
 pub fn pal_last_error: () :i64 { return mire::pal::err::last() }
 
 pub fn rt_sbx_get_root: () :str { return mire::pal::sbx::root() }
-pub fn rt_sbx_set_tool_home: (path :&str) { mire::pal::sbx::set_tool_home(path) }
-pub fn rt_sbx_get_tool_home: () :str { return mire::pal::sbx::tool_home() }
-pub fn pal_sbx_set_root: (root :&str) { mire::pal::sbx::set_root(root) }
-pub fn pal_sbx_set_unsafe: (depth :i64) :bool { return mire::pal::sbx::set_unsafe(depth) }
-pub fn pal_sbx_unsafe_depth: () :i64 { return mire::pal::sbx::unsafe_depth() }
+pub fn rt_sbx_set_tool_home: (path :&str) { mire::pal::sbx::set::tool::home(path) }
+pub fn rt_sbx_get_tool_home: () :str { return mire::pal::sbx::tool::home() }
+pub fn pal_sbx_set_root: (root :&str) { mire::pal::sbx::set::root(root) }
+pub fn pal_sbx_set_unsafe: (depth :i64) :bool { return mire::pal::sbx::set::unsafe(depth) }
+pub fn pal_sbx_unsafe_depth: () :i64 { return mire::pal::sbx::unsafe::depth() }
 pub fn pal_sbx_permit: (path :&str) :bool { return mire::pal::sbx::permit(path) }
 pub fn pal_sbx_reason: () :i64 { return mire::pal::sbx::reason() }
-pub fn rt_sbx_reason_text: () :str { return mire::pal::sbx::reason_text() }
+pub fn rt_sbx_reason_text: () :str { return mire::pal::sbx::reason::text() }
 pub fn rt_sbx_detail: () :str { return mire::pal::sbx::detail() }
 
-pub fn rt_fs_read_bytes: (path :&str) :str { return mire::pal::fs::read_text(path) }
+pub fn rt_fs_read_bytes: (path :&str) :str { return mire::pal::fs::read::text(path) }
 
 extern fn rt_vecs_push_ptr: (list :vec[str], value :str) :vec[str] lib "c"
 extern fn rt_strings_char_at: (s :&str, i :i64) :i64 lib "c"

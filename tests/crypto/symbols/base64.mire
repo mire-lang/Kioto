@@ -1,4 +1,4 @@
-// Per-symbol suite: kioto::crypto::encode::base64::{encode,decode,encode_file}
+// Per-symbol suite: kioto::crypto::encode::base64::{encode,decode,encode::file}
 //
 // Standard alphabet with padding. A bad length, a bad character or padding in
 // the wrong place gives an empty vector rather than a partial decode.
@@ -116,7 +116,7 @@ pub fn base64_encode_file_success: () :bool {
     set dir = use! harness::fixture_dir("crypto/base64", "file")
     set path = fs::path::join(dir, "abc.txt")
     set wrote = fs::write(path, "abc")
-    set got = crypto::encode::base64::encode_file(path)
+    set got = crypto::encode::base64::encode::file(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check("base64/file/wrote", wrote) { set ok = false }
@@ -128,7 +128,7 @@ pub fn base64_encode_file_success: () :bool {
 pub fn base64_encode_file_anomaly_missing_is_empty: () :bool {
     set dir = use! harness::fixture_dir("crypto/base64", "missing")
     set path = fs::path::join(dir, "not-there.bin")
-    set got = crypto::encode::base64::encode_file(path)
+    set got = crypto::encode::base64::encode::file(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_str("base64/file/missing", got, "") { set ok = false }

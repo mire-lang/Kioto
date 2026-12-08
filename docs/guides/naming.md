@@ -76,7 +76,7 @@ rather than `pi()`.
 ## Constants are functions
 
 A `cons` is not readable across a package boundary, so anything a consumer
-needs is a zero-argument function: `consts::pi()`, `net::PAL_SOCKET_TCP()`,
+needs is a zero-argument function: `consts::pi()`, `net::PAL::SOCKET::TCP()`,
 `float::is_nan(x)`. Calling one as a bare value reports `Unknown function`.
 
 The same applies to protocol and flag words. `proc::run::create` takes its

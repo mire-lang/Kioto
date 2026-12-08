@@ -1,8 +1,8 @@
-// Per-symbol suite: kioto::fs::{mkdir,dir::create,dir::remove,remove,remove_all}
+// Per-symbol suite: kioto::fs::{mkdir,dir::create,dir::remove,remove,remove::all}
 // and kioto::fs::owl::mkdirs.
 //
 // Two different removal surfaces: fs::remove reports an error code (NOT_EMPTY
-// for a non-empty directory), while fs::dir::remove does not. fs::remove_all
+// for a non-empty directory), while fs::dir::remove does not. fs::remove::all
 // is the recursive one and removes files as well as trees.
 //
 // fs::list is quarantined: on this runtime it returns a corrupt vector
@@ -34,16 +34,16 @@ pub fn mkdir_limit_already_exists_and_missing_parent: () :bool {
     set child = strings::copy(fs::path::join(dir, "one"))
     use fs::mkdir(child)
     set again = fs::mkdir(child)
-    set again_code = fs::last_error()
+    set again_code = fs::last::error()
     set nested = strings::copy(fs::path::join(dir, "no/child"))
     set missing_parent = fs::mkdir(nested)
-    set missing_code = fs::last_error()
+    set missing_code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("dir/mkdir-again", again) { set ok = false }
-    if !use! harness::check_i64("dir/mkdir-again-code", again_code, fs::err_ok()) { set ok = false }
+    if !use! harness::check_i64("dir/mkdir-again-code", again_code, fs::err::ok()) { set ok = false }
     if !use! harness::check_false("dir/mkdir-missing-parent", missing_parent) { set ok = false }
-    if !use! harness::check_i64("dir/mkdir-missing-parent-code", missing_code, fs::err_ok()) { set ok = false }
+    if !use! harness::check_i64("dir/mkdir-missing-parent-code", missing_code, fs::err::ok()) { set ok = false }
     return ok
 }
 
@@ -77,17 +77,17 @@ pub fn dir_remove_success_empty: () :bool {
 @[test]
 pub fn dir_remove_anomaly_non_empty: () :bool {
     // A non-empty directory cannot be removed. Note that this surface leaves
-    // last_error at OK; fs::remove is the one that reports NOT_EMPTY.
+    // last::error at OK; fs::remove is the one that reports NOT_EMPTY.
     set dir = use! harness::fixture_dir("fs/dir", "remove-non-empty")
     set child = strings::copy(fs::path::join(dir, "one"))
     use fs::dir::create(child)
     use fs::write(strings::copy(fs::path::join(child, "note.txt")), "x")
     set removed = fs::dir::remove(child)
-    set code = fs::last_error()
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("dir/remove-non-empty", removed) { set ok = false }
-    use! harness::anomaly("fs/dir", "dir_remove_non_empty_error", "non-empty dir", "NOT_EMPTY", strings::from::i64(code), code == fs::err_not_empty())
+    use! harness::anomaly("fs/dir", "dir_remove_non_empty_error", "non-empty dir", "NOT_EMPTY", strings::from::i64(code), code == fs::err::not::empty())
     return ok
 }
 
@@ -116,11 +116,11 @@ pub fn remove_limit_missing: () :bool {
     set dir = use! harness::fixture_dir("fs/dir", "remove-missing")
     set ghost = strings::copy(fs::path::join(dir, "ghost"))
     set removed = fs::remove(ghost)
-    set code = fs::last_error()
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("dir/remove-missing", removed) { set ok = false }
-    if !use! harness::check_i64("dir/remove-missing-code", code, fs::err_not_found()) { set ok = false }
+    if !use! harness::check_i64("dir/remove-missing-code", code, fs::err::not::found()) { set ok = false }
     return ok
 }
 
@@ -131,12 +131,12 @@ pub fn remove_anomaly_non_empty_tree: () :bool {
     use fs::dir::create(child)
     use fs::write(strings::copy(fs::path::join(child, "note.txt")), "x")
     set removed = fs::remove(child)
-    set code = fs::last_error()
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("dir/remove-tree", removed) { set ok = false }
-    if !use! harness::check_i64("dir/remove-tree-code", code, fs::err_not_empty()) { set ok = false }
-    use! harness::anomaly("fs/dir", "remove_non_empty", "tree", "NOT_EMPTY", strings::from::i64(code), code == fs::err_not_empty())
+    if !use! harness::check_i64("dir/remove-tree-code", code, fs::err::not::empty()) { set ok = false }
+    use! harness::anomaly("fs/dir", "remove_non_empty", "tree", "NOT_EMPTY", strings::from::i64(code), code == fs::err::not::empty())
     return ok
 }
 
@@ -148,7 +148,7 @@ pub fn remove_all_success_tree: () :bool {
     use fs::owl::mkdirs(nested)
     use fs::write(strings::copy(fs::path::join(child, "a.txt")), "x")
     use fs::write(strings::copy(fs::path::join(nested, "b.txt")), "y")
-    set removed = fs::remove_all(child)
+    set removed = fs::remove::all(child)
     set present = fs::exists(child)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
@@ -162,7 +162,7 @@ pub fn remove_all_limit_single_file: () :bool {
     set dir = use! harness::fixture_dir("fs/dir", "remove-all-file")
     set file = strings::copy(fs::path::join(dir, "note.txt"))
     use fs::write(file, "x")
-    set removed = fs::remove_all(file)
+    set removed = fs::remove::all(file)
     set present = fs::exists(file)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
@@ -175,13 +175,13 @@ pub fn remove_all_limit_single_file: () :bool {
 pub fn remove_all_anomaly_missing: () :bool {
     set dir = use! harness::fixture_dir("fs/dir", "remove-all-missing")
     set ghost = strings::copy(fs::path::join(dir, "ghost"))
-    set removed = fs::remove_all(ghost)
-    set code = fs::last_error()
+    set removed = fs::remove::all(ghost)
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("dir/remove-all-missing", removed) { set ok = false }
-    if !use! harness::check_i64("dir/remove-all-missing-code", code, fs::err_not_found()) { set ok = false }
-    use! harness::anomaly("fs/dir", "remove_all_missing", "ghost", "false + NOT_FOUND", strings::from::i64(code), code == fs::err_not_found())
+    if !use! harness::check_i64("dir/remove-all-missing-code", code, fs::err::not::found()) { set ok = false }
+    use! harness::anomaly("fs/dir", "remove_all_missing", "ghost", "false + NOT_FOUND", strings::from::i64(code), code == fs::err::not::found())
     return ok
 }
 

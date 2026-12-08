@@ -7,7 +7,7 @@ module _externs
 
 load mire::pal::hash
 
-pub fn rt_crypto_sha256_hex: (s :&str) :str { return mire::pal::hash::sha256_hex(s) }
-pub fn rt_crypto_sha512_hex: (s :&str) :str { return mire::pal::hash::sha512_hex(s) }
-pub fn rt_crypto_sha256_file_hex: (path :&str) :str { return mire::pal::hash::sha256_file_hex(path) }
-pub fn rt_crypto_sha512_file_hex: (path :&str) :str { return mire::pal::hash::sha512_file_hex(path) }
+pub fn rt_crypto_sha256_hex: (s :&str) :str { return mire::pal::hash::sha256::hex(s) }
+pub fn rt_crypto_sha512_hex: (s :&str) :str { return mire::pal::hash::sha512::hex(s) }
+pub fn rt_crypto_sha256_file_hex: (path :&str) :str { return mire::pal::hash::sha256::file::hex(path) }
+pub fn rt_crypto_sha512_file_hex: (path :&str) :str { return mire::pal::hash::sha512::file::hex(path) }

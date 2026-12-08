@@ -31,7 +31,7 @@ fn all_bytes_in_range: (bytes :&vec[i64]) :bool {
 fn all_hex: (s :&str) :bool {
     set i = 0 :i64 mut
     while i < strings::len(s) {
-        if !is_hex_char(strings::char_at(s, i)) { return false }
+        if !is_hex_char(strings::char::at(s, i)) { return false }
         set i += 1
     }
     return true

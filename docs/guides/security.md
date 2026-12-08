@@ -9,12 +9,12 @@ all in how handles are passed and in what the language cannot express.
 
 ### Removal never follows a symlink
 
-`fs::remove` and `fs::remove_all` unlink the **link**, never the target. A
+`fs::remove` and `fs::remove::all` unlink the **link**, never the target. A
 symlink named `data` pointing at `/etc` loses the link; `/etc` is untouched,
 even though the link sits inside a root that was opened with `..` refused.
 
 This is the property that makes removal safe on a tree you did not build, and
-it holds for `remove_all` too — the recursion is host-side and goes through
+it holds for `remove::all` too — the recursion is host-side and goes through
 the same single-entry primitive.
 
 `..` is refused during path resolution as well, so a path cannot climb out of a
@@ -22,7 +22,7 @@ the same single-entry primitive.
 
 ### Processes are argv-safe
 
-`proc::run::output` and `proc::run::output_cwd` take a program path and a
+`proc::run::output` and `proc::run::output::cwd` take a program path and a
 `vec[str]` of arguments. Nothing is re-parsed and no shell is involved, so an
 argument containing a space, a quote, `;` or `$(...)` arrives as **one
 argument** and cannot become a second command.
@@ -120,7 +120,7 @@ Use `hash::*_file` for a digest, or a sized `file::read` for the bytes.
 - Random values: `crypto::random::secure`, never `math::random`.
 - Integrity from an untrusted source: a signature, not a digest.
 - Every PAL read: buffer allocated with `strings::repeat`, length matching.
-- Removal on a tree you did not build: `remove_all` is symlink-safe, so it is
+- Removal on a tree you did not build: `remove::all` is symlink-safe, so it is
   the right call.
 
 ## See also
