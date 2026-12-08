@@ -29,7 +29,7 @@ pub fn main: () {
     if fs::exists("/srv/app/owl.lock") {
         log::info("lockfile present")
     } else {
-        log::warn("no lockfile at /srv/app/owl.lock; " + strings::from::i64(fs::last_error()))
+        log::warn("no lockfile at /srv/app/owl.lock; " + strings::from::i64(fs::last::error()))
     }
 }
 ```

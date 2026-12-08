@@ -19,7 +19,7 @@ pub fn bytes: (n :i64) :vec[i64] {
     set result = [] :vec[i64] mut
     set i = 0 :i64 mut
     while i < n {
-        set b = strings::char_at(buf, i) :i64
+        set b = strings::char::at(buf, i) :i64
         set result = vec::push::i64(result, b & 0xFF)
         set i += 1
     }

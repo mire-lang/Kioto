@@ -281,10 +281,10 @@ pub fn epsilon_is_two_to_the_minus_52: () :bool {
 
 @[test]
 pub fn integral_magnitude_gates_the_decomposition: () :bool {
-    if !math::float::integral_magnitude(3.75) { return false }
-    if !math::float::integral_magnitude(0.0) { return false }
-    if math::float::integral_magnitude(4503599627370496.0) { return false }
-    if math::float::integral_magnitude(1.0 / 0.0) { return false }
-    if math::float::integral_magnitude(0.0 / 0.0) { return false }
+    if !math::float::integral::magnitude(3.75) { return false }
+    if !math::float::integral::magnitude(0.0) { return false }
+    if math::float::integral::magnitude(4503599627370496.0) { return false }
+    if math::float::integral::magnitude(1.0 / 0.0) { return false }
+    if math::float::integral::magnitude(0.0 / 0.0) { return false }
     return true
 }

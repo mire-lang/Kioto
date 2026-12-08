@@ -3,6 +3,19 @@
 ## [3.1.1] - 2026-12-04
 
 ### Changed
+- **The public names are hierarchical.** Every public function and struct of
+  the package is now spelled with `::` between the parts of its name, and no
+  public name carries an underscore: `strings::from::i64` was `from_i64`,
+  `fs::file::read` was `read_file`, and the crypto entry points say which
+  half of the key pair they belong to. The rule is mechanical — each `_` of a
+  name became `::` — so a name says which namespace it belongs to and a
+  reader can find the rest of the family by the prefix. The declarations keep
+  the `::`; the compiler normalizes a call to the dotted form it emits.
+- **A secret key is borrowed, not consumed.** `secret::public` and
+  `secret::sign` take the `SecretKey` by reference, and `public::verify`
+  takes the `PublicKey` by reference, so the same key can derive a public
+  key and sign, and a program can sign and verify in one run. Only
+  `close` consumes the handle.
 - **The status report is the version and the entry points.** `kioto::status()`
   answers with the version and one entry point per namespace, with a one-line
   help for each; `kioto::version()` returns the version on its own.

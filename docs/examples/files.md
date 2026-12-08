@@ -83,21 +83,21 @@ pub fn main: () {
     fs::write(work + "/a.txt" "one")
     fs::write(work + "/b.txt" "two")
 
-    if fs::remove_all(work) {
+    if fs::remove::all(work) {
         dasu("removed " + work)
     } else {
-        dasu("could not remove " + work + "; code " + strings::from::i64(fs::last_error()))
+        dasu("could not remove " + work + "; code " + strings::from::i64(fs::last::error()))
     }
     dasu("still there? " + strings::from::bool(fs::exists(work)))
 }
 ```
 
-`remove_all` recurses, and neither `remove` nor `remove_all` ever follows a
+`remove::all` recurses, and neither `remove` nor `remove::all` ever follows a
 symlink — a link inside `work` would be unlinked and its target left alone.
 That is what makes this safe on a directory you did not create.
 
 `fs::mkdir` does not create parents, so `/tmp/a/b` needs `/tmp/a` to exist
-first. It also does not set `last_error`, so a `false` from it has no
+first. It also does not set `last::error`, so a `false` from it has no
 explanation available.
 
 ## Capabilities
@@ -142,12 +142,12 @@ load kioto::strings
 pub fn main: () {
     set path = "/tmp/kioto-demo.bin"
     fs::write(path "abc")
-    set digest = crypto::hash::sha256_file(path)
+    set digest = crypto::hash::file::sha256(path)
     dasu("sha256 " + digest)
 }
 ```
 
-`hash::sha256_file` reads the file without stopping at NUL, so it is the
+`hash::file::sha256` reads the file without stopping at NUL, so it is the
 right way to digest binary content. To get the bytes themselves through a
 capability, `fs::file::read` writes into a buffer you sized:
 

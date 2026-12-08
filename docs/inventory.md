@@ -96,7 +96,7 @@ wrapper around a PAL handle, with no field a caller should read.
 
 There are no public enums and no public constants — a `cons` is not readable
 across a package boundary, which is why every constant a consumer needs is
-exposed as a zero-argument function (`consts::pi()`, `PAL_SOCKET_TCP()`).
+exposed as a zero-argument function (`consts::pi()`, `PAL::SOCKET::TCP()`).
 
 ## What is not here
 
@@ -161,23 +161,23 @@ pages because absent is the accurate description.
 These are behaviours of the current code, not gaps in the documentation. Each
 one is also recorded at the symbol it affects.
 
-- **`fs::mkdir` leaves no error code.** It returns `bool`, and `fs::last_error`
+- **`fs::mkdir` leaves no error code.** It returns `bool`, and `fs::last::error`
   does not see the failure, so a failed `mkdir` cannot be told apart from a
   permission problem by inspection. Check the boolean, and do not reach for
-  `last_error` to explain it.
+  `last::error` to explain it.
 - **`fs::read` truncates at the first NUL byte.** It is a text function. For
   binary content use `fs::file::read` into a buffer you sized yourself, or
-  `hash::sha256_file` when all you need is a digest.
+  `hash::file::sha256` when all you need is a digest.
 - **`async::spawn` does not split a command string.** `"ls -l"` is looked up as
   a single executable name and fails to start. Pass a vector via
   `proc::run::spawn`, or build the argv explicitly.
 - **`proc::run::output` returns `""` on failure and on empty output.** The two
-  are indistinguishable from the return value; `proc::run::last_exit` is what
+  are indistinguishable from the return value; `proc::run::last::exit` is what
   separates them.
 - **`proc::run::create` only accepts an empty argument vector.** Passing
   `["1"]` inline fails with `call expects function callback, got Vector`, and
   a named `vec[str]` variable fails with `Unknown function '<name>'` — the
-  second argument is misparsed as a call. `run::output` and `run::output_cwd`
+  second argument is misparsed as a call. `run::output` and `run::output::cwd`
   accept both forms, so they are the way to run a program with arguments until
   this is fixed. See [the process guide](modules/proc.md#asynchronous-execution).
 - **A `u16` argument must be a variable when it is not the only argument.**
@@ -201,7 +201,7 @@ one is also recorded at the symbol it affects.
   parameters. Use the `env_args()` builtin, which reads them itself.
 - **A `cons` is invisible across a package boundary.** Constants a consumer
   needs are exposed as zero-argument functions instead — `consts::pi()`,
-  `crypto::random::secure::seed`, `net::PAL_SOCKET_TCP()`. Reading one as a
+  `crypto::random::secure::seed`, `net::PAL::SOCKET::TCP()`. Reading one as a
   bare value reports `Unknown function`.
 - **Namespace parents that are also files.** A module reached through a
   package resolves with the package name outermost — `net::socket::connect::tcp`,

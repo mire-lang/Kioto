@@ -62,7 +62,7 @@ Rules that hold across modules rather than inside one.
 
 | Guide | Covers |
 | --- | --- |
-| [Errors](guides/errors.md) | Return conventions, `last_error`, what failures do not tell you |
+| [Errors](guides/errors.md) | Return conventions, `last::error`, what failures do not tell you |
 | [Ownership](guides/ownership.md) | Borrows, moves, handles that must be closed |
 | [Naming and loading](guides/naming.md) | How a symbol's name follows from where it is declared |
 | [Security](guides/security.md) | The properties the package holds to |

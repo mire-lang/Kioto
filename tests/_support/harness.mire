@@ -99,7 +99,7 @@ pub fn fixture_cleanup: (path :&str) {
     if strings::len(path) == 0 {
         return
     }
-    use fs::remove_all(path)
+    use fs::remove::all(path)
 }
 
 // ── anomaly log ───────────────────────────────────────────────────

@@ -6,7 +6,7 @@
 // Public symbols (20):
 //   abs sign min max copysign
 //   trunc::f64 fract ceil::f64 floor::f64 round::f64
-//   isNan isInf isFinite isNormal isSubnormal integral_magnitude
+//   isNan isInf isFinite isNormal isSubnormal integral::magnitude
 //   toBits fromBits ulp epsilon
 //
 // NaN and the infinities are handled by IEEE-754 comparison rules rather than
@@ -33,7 +33,7 @@
 // it, which is why math::consts ships its constants as pub fn — and
 // reachable-import selection drops a module's cons whenever a consumer
 // references only part of that module. The second one bites here directly:
-// integral_magnitude, called on its own, failed to compile with "Unknown
+// integral::magnitude, called on its own, failed to compile with "Unknown
 // identifier 'LIMIT'" for a constant declared nine lines above it in this very
 // file. The 91-test suite passed, because the other tests referenced enough of
 // this module for the cons to survive selection.
@@ -43,7 +43,7 @@
 // removing the duplicates is right on that count alone.
 //
 // 2^52, the first magnitude at which every f64 is already an integer, is the
-// integral_magnitude gate. 2^51, the largest power of two below it, is where the
+// integral::magnitude gate. 2^51, the largest power of two below it, is where the
 // greedy decomposition starts.
 
 // NaN, spelled as the one expression that is guaranteed to produce it.
@@ -59,7 +59,7 @@ fn nan: () :f64 { return 0.0 / 0.0 }
 // calls into a submodule — it is the flat quick tier, self-contained on
 // purpose — so sharing would mean breaking that. The two are meant to agree;
 // change one and change the other.
-pub fn integral_magnitude: (x :f64) :bool {
+pub fn integral::magnitude: (x :f64) :bool {
     if x != x {
         return false
     }
@@ -153,7 +153,7 @@ pub fn copysign: (a :f64, b :f64) :f64 {
 
 // Internal trunc implementation, shared by trunc/floor/ceil/round.
 fn trunc_impl: (x :f64) :f64 {
-    if !integral_magnitude(x) {
+    if !integral::magnitude(x) {
         return x
     }
     set neg = x < 0.0
@@ -185,7 +185,7 @@ pub fn trunc: () {
 
 // Fractional part: x - trunc(x). Sign follows x.
 pub fn fract: (x :f64) :f64 {
-    if !integral_magnitude(x) {
+    if !integral::magnitude(x) {
         if x != x {
             return x
         }

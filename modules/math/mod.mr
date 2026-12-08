@@ -118,7 +118,7 @@ pub fn clamp: (x :f64, lo :f64, hi :f64) :f64 {
 
 // Internal trunc implementation, shared by trunc/floor/ceil/round.
 fn trunc_impl: (x :f64) :f64 {
-    if !integral_magnitude(x) {
+    if !integral::magnitude(x) {
         return x
     }
     set neg = x < 0.0
@@ -262,7 +262,7 @@ pub fn maxlist: (list :&vec[i64]) :i64 {
 // True when |x| is small enough for the power-of-two decomposition to be
 // exact, which is every finite f64 below 2^52. NaN and the infinities fail
 // here, which is what makes trunc/floor/ceil/round hand them back untouched.
-fn integral_magnitude: (x :f64) :bool {
+fn integral::magnitude: (x :f64) :bool {
     if x != x {
         return false
     }

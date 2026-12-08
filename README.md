@@ -81,17 +81,17 @@ Entry points:
 ## Three things to know before you start
 
 **1. A function that fails returns a value, and there is no exception.** A
-`bool`, an empty string, a negative handle, or a code from `fs::last_error()`.
+`bool`, an empty string, a negative handle, or a code from `fs::last::error()`.
 Some of these are ambiguous on their own — an empty string from
 `proc::run::output` means either "failed" or "printed nothing", and
-`last_exit` is what tells them apart. See [Errors](docs/guides/errors.md).
+`last::exit` is what tells them apart. See [Errors](docs/guides/errors.md).
 
 **2. Passing a value without `&` moves it.** Using it again is a compile error,
 not a crash. Vectors and maps are the exception: never write `&` on them.
 `&` is for struct handles — a `Socket`, a `Channel`, a `File`. See
 [Ownership](docs/guides/ownership.md).
 
-**3. `fs::remove` and `fs::remove_all` never follow a symlink.** They unlink
+**3. `fs::remove` and `fs::remove::all` never follow a symlink.** They unlink
 the link and leave the target alone, and `..` is refused during path
 resolution. Processes take a program and a `vec[str]` of arguments, with no
 shell anywhere in the path. See [Security](docs/guides/security.md).

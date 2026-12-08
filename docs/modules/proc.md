@@ -14,7 +14,7 @@ load kioto::proc
 
 pub fn main: () {
     set out = proc::run::output("/usr/bin/git" ["--version"])
-    if proc::run::last_exit() == 0 {
+    if proc::run::last::exit() == 0 {
         dasu("git says: " + out)
     } else {
         dasu("git is not usable here")
@@ -40,7 +40,7 @@ discarded. The string is owned by the caller.
 
 The important caveat is that **`""` is ambiguous**. A command that printed
 nothing, a command that failed before printing, and a command that could not be
-started at all all return the same empty string. `last_exit` is what tells them
+started at all all return the same empty string. `last::exit` is what tells them
 apart:
 
 ```mire
@@ -49,7 +49,7 @@ load kioto::strings
 
 pub fn main: () {
     set out = proc::run::output("/usr/bin/git" ["rev-parse" "HEAD"])
-    set status = proc::run::last_exit()
+    set status = proc::run::last::exit()
     if status == 0 {
         dasu(out)
     } elif status == 127 {
@@ -69,13 +69,13 @@ The statuses worth special-casing:
 | `127` | Not found on the `PATH`, or the name was not a single executable. |
 | other | The command's own exit code. Its meaning is the command's business. |
 
-`last_exit` is thread-local and reflects the most recent captured process. It
+`last::exit` is thread-local and reflects the most recent captured process. It
 is also reset to `-1` when a capture never got as far as running anything, so
 `status >= 0` is a cheap sanity check before you compare it against `0`.
 
 ## Working directory and stderr
 
-`output_cwd` adds two things: where the child starts, and whether its standard
+`output::cwd` adds two things: where the child starts, and whether its standard
 error joins the capture.
 
 ```mire
@@ -84,8 +84,8 @@ load kioto::strings
 
 pub fn main: () {
     // Runs in the project directory, with errors folded into the same capture
-    set out = proc::run::output_cwd("/usr/bin/mire" ["build"] "/srv/app" true)
-    if proc::run::last_exit() == 0 {
+    set out = proc::run::output::cwd("/usr/bin/mire" ["build"] "/srv/app" true)
+    if proc::run::last::exit() == 0 {
         dasu("build ok")
     } else {
         dasu(out)
@@ -94,7 +94,7 @@ pub fn main: () {
 ```
 
 A working directory that does not exist is not an error the call reports; the
-child exits `126` instead, which is what you will see in `last_exit`. With
+child exits `126` instead, which is what you will see in `last::exit`. With
 `merge_err` set to `false` the child's diagnostics disappear entirely, so
 prefer `true` when you are going to print the output on failure.
 
@@ -121,7 +121,7 @@ pub fn main: () {
 > vector, `[] :vec[str]`. Passing a literal such as `["1"]`, or a variable
 > holding one, is rejected: the compiler reports `call expects function
 > callback, got Vector` for the literal, and `Unknown function 'a'` for a named
-> variable. `run::output` and `run::output_cwd` do accept both forms. Until
+> variable. `run::output` and `run::output::cwd` do accept both forms. Until
 > this is fixed, use `run::spawn` or `run::output` when the child needs
 > arguments, and `create` only when it does not.
 
@@ -160,7 +160,7 @@ signalled is released rather than collected.
 
 ## Reading a line interactively
 
-`read_line` reads one line from the terminal, bypassing the capture path so it
+`read::line` reads one line from the terminal, bypassing the capture path so it
 works while a prompt is waiting:
 
 ```mire
@@ -168,7 +168,7 @@ load kioto::proc
 
 pub fn main: () {
     dasu("continue? [Y/n] ")
-    set answer = proc::run::read_line()
+    set answer = proc::run::read::line()
     if answer == "n" { dasu("stopping") } else { dasu("continuing") }
 }
 ```

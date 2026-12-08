@@ -8,14 +8,14 @@ load mire::pal::time
 // measuring and ns when you need to order events inside a millisecond.
 pub fn now: () {
     // Milliseconds since the Unix epoch.
-    pub fn ms: () :i64 { return mire::pal::time::now_ms() }
+    pub fn ms: () :i64 { return mire::pal::time::now::ms() }
     // Nanoseconds since the Unix epoch.
-    pub fn ns: () :i64 { return mire::pal::time::now_ns() }
+    pub fn ns: () :i64 { return mire::pal::time::now::ns() }
 }
 
 // Milliseconds between a mark taken earlier and now. The subtraction is in
 // this direction on purpose: pass the earlier value in, get the duration out.
-pub fn elapsed: (start :i64) :i64 { return mire::pal::time::now_ms() - start }
+pub fn elapsed: (start :i64) :i64 { return mire::pal::time::now::ms() - start }
 // A reading to hand to time::elapsed later. It only exists so the calling
 // code says which of the two ends of the interval it is holding.
-pub fn mark: () :i64 { return mire::pal::time::now_ms() }
+pub fn mark: () :i64 { return mire::pal::time::now::ms() }

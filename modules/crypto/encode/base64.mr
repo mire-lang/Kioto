@@ -79,14 +79,14 @@ fn decode_is_pad: (s :&str, pos :i64, slen :i64) :bool {
    signature or public-key file into the text form expected by the Ed25519
    verification bindings. Returns "" when the file cannot be read. !/
 // The whole file base64-encoded, for handing binary over a text channel.
-pub fn encode_file: (path :&str) :str {
-    set content = mire::pal::fs::read_file(path) :str mut
+pub fn encode::file: (path :&str) :str {
+    set content = mire::pal::fs::read::file(path) :str mut
     set n = strings::len(content) :i64 mut
     if n <= 0 { return "" }
     set raw = [] :vec[i64] mut
     set i = 0 :i64 mut
     while i < n {
-        set raw = vec::push::i64(raw, strings::char_at(content, i) & 0xFF)
+        set raw = vec::push::i64(raw, strings::char::at(content, i) & 0xFF)
         set i += 1
     }
     return base64::encode(raw)

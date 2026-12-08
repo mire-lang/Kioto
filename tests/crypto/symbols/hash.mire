@@ -1,4 +1,4 @@
-// Per-symbol suite: kioto::crypto::hash::{sha256,sha512,sha256_file,sha512_file}
+// Per-symbol suite: kioto::crypto::hash::{sha256,sha512,file::sha256,file::sha512}
 //
 // Published vectors, not values recomputed with the same implementation. The
 // file variants are checked against the in-memory variant using a fixture that
@@ -69,11 +69,11 @@ pub fn sha256_file_matches_text: () :bool {
     set dir = use! harness::fixture_dir("crypto/hash", "sha256-file")
     set path = fs::path::join(dir, "abc.txt")
     set wrote = fs::write(path, "abc")
-    set got = crypto::hash::sha256_file(path)
+    set got = crypto::hash::file::sha256(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
-    if !use! harness::check("sha256_file/wrote", wrote) { set ok = false }
-    if !use! harness::check_str("sha256_file/abc", got, SHA256_ABC) { set ok = false }
+    if !use! harness::check("file::sha256/wrote", wrote) { set ok = false }
+    if !use! harness::check_str("file::sha256/abc", got, SHA256_ABC) { set ok = false }
     return ok
 }
 
@@ -82,11 +82,11 @@ pub fn sha512_file_matches_text: () :bool {
     set dir = use! harness::fixture_dir("crypto/hash", "sha512-file")
     set path = fs::path::join(dir, "abc.txt")
     set wrote = fs::write(path, "abc")
-    set got = crypto::hash::sha512_file(path)
+    set got = crypto::hash::file::sha512(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
-    if !use! harness::check("sha512_file/wrote", wrote) { set ok = false }
-    if !use! harness::check_str("sha512_file/abc", got, SHA512_ABC) { set ok = false }
+    if !use! harness::check("file::sha512/wrote", wrote) { set ok = false }
+    if !use! harness::check_str("file::sha512/abc", got, SHA512_ABC) { set ok = false }
     return ok
 }
 
@@ -94,7 +94,7 @@ pub fn sha512_file_matches_text: () :bool {
 pub fn hash_anomaly_missing_file_is_empty: () :bool {
     set dir = use! harness::fixture_dir("crypto/hash", "missing")
     set path = fs::path::join(dir, "not-there.txt")
-    set got = crypto::hash::sha256_file(path)
+    set got = crypto::hash::file::sha256(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_str("hash/missing-file", got, "") { set ok = false }

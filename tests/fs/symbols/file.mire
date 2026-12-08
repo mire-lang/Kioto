@@ -149,16 +149,16 @@ pub fn file_seek_success: () :bool {
     use fs::write(path, "hello")
 
     set r1 = fs::root::open(".")
-    set begin = fs::file::seek(fs::file::open::read(r1, path), 0, fs::seek_begin())
+    set begin = fs::file::seek(fs::file::open::read(r1, path), 0, fs::seek::begin())
 
     set r2 = fs::root::open(".")
-    set current = fs::file::seek(fs::file::open::read(r2, path), 1, fs::seek_current())
+    set current = fs::file::seek(fs::file::open::read(r2, path), 1, fs::seek::current())
 
     set r3 = fs::root::open(".")
-    set from_end = fs::file::seek(fs::file::open::read(r3, path), -2, fs::seek_end())
+    set from_end = fs::file::seek(fs::file::open::read(r3, path), -2, fs::seek::end())
 
     set r4 = fs::root::open(".")
-    set beyond = fs::file::seek(fs::file::open::read(r4, path), 100, fs::seek_begin())
+    set beyond = fs::file::seek(fs::file::open::read(r4, path), 100, fs::seek::begin())
 
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
@@ -179,13 +179,13 @@ pub fn file_seek_anomaly_invalid: () :bool {
     use fs::write(path, "hello")
 
     set r1 = fs::root::open(".")
-    set negative = fs::file::seek(fs::file::open::read(r1, path), -10, fs::seek_begin())
+    set negative = fs::file::seek(fs::file::open::read(r1, path), -10, fs::seek::begin())
 
     set r2 = fs::root::open(".")
     set bad_whence = fs::file::seek(fs::file::open::read(r2, path), 0, 9 :i32)
 
     set r3 = fs::root::open(".")
-    set missing = fs::file::seek(fs::file::open::read(r3, strings::copy(fs::path::join(dir, "ghost"))), 0, fs::seek_begin())
+    set missing = fs::file::seek(fs::file::open::read(r3, strings::copy(fs::path::join(dir, "ghost"))), 0, fs::seek::begin())
 
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut

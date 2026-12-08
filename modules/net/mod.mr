@@ -16,11 +16,11 @@ pub struct Listener {
 // this module would be the only one in the package. Call them; the value is
 // not meant to be reasoned about.
 // Socket type constants
-pub fn PAL_SOCKET_TCP: () :i32 { return 1 :i32 }
+pub fn PAL::SOCKET::TCP: () :i32 { return 1 :i32 }
 // The protocol selectors, as functions rather than constants because a bare
 // number in source would be a magic value with nothing to explain it. Pass
 // the result to connect, bind or listen.
-pub fn PAL_SOCKET_UDP: () :i32 { return 2 :i32 }
+pub fn PAL::SOCKET::UDP: () :i32 { return 2 :i32 }
 
 // ── socket ──────────────────────────────────────────────────────
 // One end of a connection. connect for the client side, listener for the
@@ -30,14 +30,14 @@ pub fn socket: () {
         // Connects over TCP. port is a :u16, so a bare integer literal will not
         // do: write 8080 :u16.
         pub fn tcp: (host :&str, port :u16) :Socket {
-            set h = pal_socket_connect(host, port, PAL_SOCKET_TCP())
+            set h = pal_socket_connect(host, port, PAL::SOCKET::TCP())
             return (Socket handle: h)
         }
 
         // Opens an unconnected UDP socket aimed at host and port. There is no
         // handshake, so a bad address is not reported until the first send.
         pub fn udp: (host :&str, port :u16) :Socket {
-            set h = pal_socket_connect(host, port, PAL_SOCKET_UDP())
+            set h = pal_socket_connect(host, port, PAL::SOCKET::UDP())
             return (Socket handle: h)
         }
     }
@@ -67,13 +67,13 @@ pub fn listener: () {
         // Binds a TCP port. A handle of 0 or less means the bind failed, most
         // often because the port is already in use.
         pub fn tcp: (port :u16) :Listener {
-            set h = pal_listener_bind(port PAL_SOCKET_TCP())
+            set h = pal_listener_bind(port PAL::SOCKET::TCP())
             return (Listener handle: h)
         }
 
         // Binds a UDP port.
         pub fn udp: (port :u16) :Listener {
-            set h = pal_listener_bind(port PAL_SOCKET_UDP())
+            set h = pal_listener_bind(port PAL::SOCKET::UDP())
             return (Listener handle: h)
         }
     }

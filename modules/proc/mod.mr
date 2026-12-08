@@ -1,7 +1,7 @@
 // Kioto 3.1.1 — proc module.
 //
 // Process execution is argv-based: run::create, run::spawn, run::output and
-// run::output_cwd pass an argument vector straight to execvp, so nothing is
+// run::output::cwd pass an argument vector straight to execvp, so nothing is
 // ever re-parsed by /bin/sh and a filename containing a space or a semicolon
 // stays one argument.
 //
@@ -61,7 +61,7 @@ pub fn run: () {
     // Captures stdout as an owned string and waits for the child. On every
     // failure path — a bad argument, a failed pipe, a failed fork — the result
     // is the empty string, and so is a command that simply printed nothing.
-    // Check proc::run::last_exit() to tell those apart.
+    // Check proc::run::last::exit() to tell those apart.
     // Read end of the child's stdout, for use with async::channel::recv.
 
     pub fn output: (cmd :&str, args :vec[str]) :str {
@@ -74,14 +74,14 @@ pub fn run: () {
     // shape to reach for when the only evidence of failure is on stderr.
     // output with the working directory set, and the option to fold the child's
     // stderr into the same capture. A bad working directory exits 126.
-    pub fn output_cwd: (cmd :&str, args :vec[str], cwd :&str, merge_err :bool) :str {
+    pub fn output::cwd: (cmd :&str, args :vec[str], cwd :&str, merge_err :bool) :str {
         if merge_err {
             return pal_proc_capture_merged(cmd, copy_args(args), cwd)
         }
         return pal_proc_capture_in(cmd, args, cwd)
     }
 
-    // Exit status of the last proc::run::output or proc::run::output_cwd call in
+    // Exit status of the last proc::run::output or proc::run::output::cwd call in
     // this thread, or -1 if no call has completed yet. This is the only reliable
     // success signal for a captured run: the captured string is empty both when
     // the command failed and when the command legitimately printed nothing.
@@ -89,7 +89,7 @@ pub fn run: () {
     // The exit status of the last captured process, thread-local. This is the
     // only reliable success check: output can be empty for a command that
     // succeeded perfectly.
-    pub fn last_exit: () :i64 {
+    pub fn last::exit: () :i64 {
         return pal_proc_last_exit()
     }
 
@@ -102,13 +102,13 @@ pub fn run: () {
     // One line read from the terminal, bypassing the captured-output path so it
     // works while a prompt is waiting. Returns "y" when there is no
     // terminal, which makes an unattended run take the default branch.
-    pub fn read_line: () :str {
+    pub fn read::line: () :str {
         set buffer = strings::repeat("\0" 256) :str mut
         set count = pal_tty_read_line(buffer, 256)
         if count <= 0 { return "y" }
         set end = count :i64 mut
         while end > 0 {
-            set byte = strings::char_at(buffer, end - 1) :i64 mut
+            set byte = strings::char::at(buffer, end - 1) :i64 mut
             if byte != 10 {
                 if byte != 13 { break }
             }
@@ -163,7 +163,7 @@ pub fn stream: () {
 
 // ══ SHELL ═══════════════════════════════════════════════════
 // Runs `command` through /bin/sh -c and returns the child's combined stdout
-// and stderr, with the exit status available from shell_status.
+// and stderr, with the exit status available from shell::status.
 //
 // The shell exists because some work genuinely needs it — pipelines, globbing,
 // redirection, `&&` chains — and a package that pretended otherwise would just
@@ -171,7 +171,7 @@ pub fn stream: () {
 // command string is one injection surface, so the exposure is made explicit:
 //
 //   * DENIED BY DEFAULT. A call without an open unsafe scope fails with
-//     PAL_ERR_PERMISSION from fs::last_error(). It does not silently no-op.
+//     PAL_ERR_PERMISSION from fs::last::error(). It does not silently no-op.
 //   * EXPLICIT AT THE CALL SITE. To use it you have to write
 //     fs::unsafe::enter() ... fs::unsafe::exit() around it. The grant is
 //     visible in the source, which is the whole point of gating it.
@@ -191,7 +191,7 @@ pub fn shell: (command :&str) :str {
 // The exit status of the last proc::shell on this thread: the shell's exit
 // code, 128+signal if it was killed, or -1 if the call was denied or never
 // made. Independent of whether the captured output looks like a success.
-pub fn shell_status: () :i64 {
+pub fn shell::status: () :i64 {
     return pal_proc_shell_status()
 }
 

@@ -1,8 +1,8 @@
-// Per-symbol suite: kioto::fs::{exists,is_file,read,write,drop,last_error}
+// Per-symbol suite: kioto::fs::{exists,is::file,read,write,drop,last::error}
 //
 // read is a text reader, not a byte reader: the documented consequence is that
 // a NUL inside the file truncates the result. That case is logged. A missing
-// file and a directory both read as "", so last_error is the only way to tell
+// file and a directory both read as "", so last::error is the only way to tell
 // "empty" from "could not read"; it is asserted where the module documents a
 // code.
 
@@ -16,7 +16,7 @@ pub fn write_then_read_success: () :bool {
     set wrote = fs::write(path, "hello")
     set content = fs::read(path)
     set present = fs::exists(path)
-    set regular = fs::is_file(path)
+    set regular = fs::is::file(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check("read_write/write", wrote) { set ok = false }
@@ -59,7 +59,7 @@ pub fn read_limit_missing_file: () :bool {
     set path = strings::copy(fs::path::join(dir, "absent.txt"))
     set content = fs::read(path)
     set present = fs::exists(path)
-    set regular = fs::is_file(path)
+    set regular = fs::is::file(path)
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_str("read_write/read-missing", content, "") { set ok = false }
@@ -74,7 +74,7 @@ pub fn read_anomaly_nul_truncates: () :bool {
     // that byte". The file holds three bytes; the text reader returns one.
     set dir = use! harness::fixture_dir("fs/read_write", "nul")
     set path = strings::copy(fs::path::join(dir, "nul.bin"))
-    set bytes = strings::concat(strings::concat("a", strings::from_byte(0)), "b")
+    set bytes = strings::concat(strings::concat("a", strings::from::byte(0)), "b")
     set wrote = fs::write(path, bytes)
     set content = fs::read(path)
     set got = strings::len(content)
@@ -92,12 +92,12 @@ pub fn write_anomaly_missing_parent: () :bool {
     set dir = use! harness::fixture_dir("fs/read_write", "missing-parent")
     set path = strings::copy(fs::path::join(dir, "no/such/note.txt"))
     set wrote = fs::write(path, "x")
-    set code = fs::last_error()
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("read_write/missing-parent", wrote) { set ok = false }
-    if !use! harness::check_i64("read_write/missing-parent-code", code, fs::err_not_found()) { set ok = false }
-    use! harness::anomaly("fs/read_write", "missing_parent", "no/such/note.txt", "false + not_found", strings::from::i64(code), code == fs::err_not_found())
+    if !use! harness::check_i64("read_write/missing-parent-code", code, fs::err::not::found()) { set ok = false }
+    use! harness::anomaly("fs/read_write", "missing_parent", "no/such/note.txt", "false + not_found", strings::from::i64(code), code == fs::err::not::found())
     return ok
 }
 
@@ -107,9 +107,9 @@ pub fn is_file_anomaly_directory: () :bool {
     // deliberately separate.
     set dir = use! harness::fixture_dir("fs/read_write", "directory")
     set present = fs::exists(dir)
-    set regular = fs::is_file(dir)
+    set regular = fs::is::file(dir)
     set content = fs::read(dir)
-    set code = fs::last_error()
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check("read_write/dir-exists", present) { set ok = false }
@@ -138,10 +138,10 @@ pub fn drop_limit_missing_file: () :bool {
     set dir = use! harness::fixture_dir("fs/read_write", "drop-missing")
     set path = strings::copy(fs::path::join(dir, "ghost.txt"))
     set dropped = fs::drop(path)
-    set code = fs::last_error()
+    set code = fs::last::error()
     use! harness::fixture_cleanup(dir)
     set ok = true :bool mut
     if !use! harness::check_false("read_write/drop-missing", dropped) { set ok = false }
-    use! harness::anomaly("fs/read_write", "drop_missing_no_code", "ghost.txt", "not_found", strings::from::i64(code), code == fs::err_not_found())
+    use! harness::anomaly("fs/read_write", "drop_missing_no_code", "ghost.txt", "not_found", strings::from::i64(code), code == fs::err::not::found())
     return ok
 }
