@@ -50,7 +50,7 @@ externs = [
   "rt_map*",
 ]
 extern-libs = ["c"]
-macros = ["assert", "assert_eq", "assert_ne", "dbg", "trace_i64"]
+macros = ["assert", "assert::eq", "assert::ne", "dbg", "trace::i64"]
 
 [exports]
 strings = "modules/strings"

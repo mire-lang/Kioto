@@ -124,7 +124,7 @@ pub fn main: () {
 ```
 
 `SecretKey` and `PublicKey` are **opaque handles**, not byte strings — they
-wrap a `pal_secret` handle and nothing else. There is no `to_bytes`, and
+wrap a `pal_secret` handle and nothing else. There is no `to::bytes`, and
 `base64::encode` will not accept one, because it takes a `vec[i64]` and these
 are structs. The one route to a string form is
 `ed25519::public::raw::b64::from::pem(path)`, which reads a PEM file, so

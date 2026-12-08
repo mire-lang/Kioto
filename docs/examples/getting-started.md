@@ -25,7 +25,7 @@ mire build main.mir --debug -O0
 
 ## Reading arguments
 
-`env_args()` returns the command line as a `vec[str]`, program name first.
+`env::args()` returns the command line as a `vec[str]`, program name first.
 `cli::parse` turns flags into a map.
 
 ```mire
@@ -35,7 +35,7 @@ load mire::map
 load mire::vec
 
 pub fn main: () {
-    set opts = cli::parse(env_args())
+    set opts = cli::parse(env::args())
     set target = map::get::str(opts "out")
     if target == "" {
         dasu("nothing to do; pass --out <path>")
