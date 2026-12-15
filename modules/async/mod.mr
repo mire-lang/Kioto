@@ -5,7 +5,7 @@ load kioto::proc::_externs
 // A byte pipe between two places in the program. Close it with
 // async::channel::close; the descriptor does not go away on its own.
 pub struct Channel {
-    handle :i64
+    pub handle :i64
 }
 
 // A value that is already finished. Task is the smallest honest unit of

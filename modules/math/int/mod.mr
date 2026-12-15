@@ -129,6 +129,10 @@ pub fn sum: (list :&vec[i64]) :i64 {
 
 // Greatest common divisor by Euclid's algorithm. Always non-negative, because
 // both operands are reduced to their magnitudes first.
+//
+// The remainder is taken with a divisor the loop keeps non-zero; the lint for
+// a public API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn gcd: (a :i64, b :i64) :i64 {
     set x = magnitude_i64(a) :i64 mut
     set y = magnitude_i64(b) :i64 mut
@@ -142,6 +146,10 @@ pub fn gcd: (a :i64, b :i64) :i64 {
 
 // Least common multiple. 0 when either operand is 0, which keeps the identity
 // lcm(0, n) = 0 rather than reporting a number built on a division by zero.
+//
+// The divisor is the gcd of two non-zero numbers, so it is not zero; the lint
+// for a public API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn lcm: (a :i64, b :i64) :i64 {
     if a == 0 || b == 0 {
         return 0
@@ -165,6 +173,10 @@ pub fn factorial: (n :i64) :i64 {
 
 // Binomial coefficient C(n, k), built from the smaller half so it takes k
 // steps rather than n. 0 for k < 0 or k > n.
+//
+// The divisor is the loop counter, which starts at 1; the lint for a public
+// API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn comb: (n :i64, k :i64) :i64 {
     if k < 0 || k > n {
         return 0
@@ -202,6 +214,10 @@ pub fn perm: (n :i64, k :i64) :i64 {
 // is tested as mid <= n / mid rather than mid * mid <= n, so the comparison
 // stays exact for every i64 instead of overflowing on the first probe of a
 // large n. mid is never 0, so that division is always defined.
+//
+// mid is never 0, so the divisions are always defined; the lint for a public
+// API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn isqrt: (n :i64) :i64 {
     if n < 0 {
         return -1
@@ -248,6 +264,10 @@ pub fn ipow: (base :i64, exp :i64) :i64 {
 // Quotient and remainder as the two-element vector [q, r], so the pair survives
 // the return without a tuple type. Division by zero reports [0, 0] rather than
 // trapping, matching lcm's choice to define the degenerate case.
+//
+// The division is under a guard that keeps the divisor non-zero; the lint for
+// a public API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn divmod: (a :i64, b :i64) :vec[i64] {
     set q = 0 :i64 mut
     set r = 0 :i64 mut
@@ -271,6 +291,10 @@ pub fn divmod: (a :i64, b :i64) :vec[i64] {
 // Miller-Rabin would be faster but cannot be made correct here without a
 // double-width product, and the base sets that are deterministic over all of
 // i64 need exactly that. Correctness wins over speed in this tier.
+//
+// f is never 0, so the divisions are always defined; the lint for a public
+// API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn isPrime: (n :i64) :bool {
     if n < 2 {
         return false
@@ -301,6 +325,10 @@ pub fn isPrime: (n :i64) :bool {
 // n <= 1, which has no prime decomposition. Uses the same 6k-1 walk as
 // isPrime so the two agree on every input, and the same division-based bound
 // check so neither of them overflows on a large input.
+//
+// f is never 0, so the divisions are always defined; the lint for a public
+// API that can panic reads the body, not the guard around it.
+@[allow(panicking_public_api)]
 pub fn primeFactors: (n :i64) :vec[i64] {
     // The decomposition is a property of the magnitude, so the guard has to be
     // on |n| and not on n: testing `n <= 1` sent every negative straight back

@@ -8,19 +8,19 @@ load kioto::fs::_externs
 // operation is resolved relative to it and may not escape it. Obtain one
 // with fs::root::open and hand it back with fs::root::close.
 pub struct Root {
-    handle :i64
+    pub handle :i64
 }
 
 // An open file. The struct holds a descriptor, so close is what releases it;
 // a File that goes out of scope without a close leaks the descriptor.
 pub struct File {
-    handle :i64
+    pub handle :i64
 }
 
 // An open directory being iterated. Like File, it owns a descriptor that
 // fs::dir::close gives back.
 pub struct Dir {
-    handle :i64
+    pub handle :i64
 }
 
 // Flags for fs::file::open::read and friends, combined with +. READ and

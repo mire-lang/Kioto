@@ -9,12 +9,12 @@ load mire::pal::pubkey
 // the reason close exists: the handle goes back to the crypto library when
 // you close it, and not before.
 pub struct SecretKey {
-    handle :i64
+    pub handle :i64
 }
 
 // The public half of a key pair, which verifies and is safe to publish.
 pub struct PublicKey {
-    handle :i64
+    pub handle :i64
 }
 
 cons PAL_CRYPTO_ED25519 = 1 :i64
