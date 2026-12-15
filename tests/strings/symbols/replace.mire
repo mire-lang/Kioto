@@ -3,9 +3,6 @@
 // The documented contract: all replaces every occurrence, first replaces only
 // the first. Neither rescans the replacement, and an absent or empty needle
 // leaves the string alone.
-//
-// The current runtime routes both names to a first-only implementation, so the
-// all-occurrences cases below fail until that is fixed.
 
 load kioto
 load! /tests/_support/harness
@@ -41,6 +38,19 @@ pub fn replace_all_anomaly_no_rescan: () :bool {
     set ok = true :bool mut
     if !use! harness::check_str("replace_all/no-rescan", got, "aa") { set ok = false }
     use! harness::anomaly("strings/replace", "all_no_rescan", "a|a|aa", "aa", got, got == "aa")
+    return ok
+}
+
+@[test]
+pub fn replace_all_anomaly_longer_replacement_than_the_input: () :bool {
+    // The replacement is longer than the string it replaces. The buffer of
+    // the result grew by doubling itself, and a replacement of a hundred
+    // bytes was copied into a four byte allocation: the heap was corrupted,
+    // and the result came back with the bytes of whatever followed.
+    set long = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+    set got = strings::replace::all("a", "a", long)
+    set ok = use! harness::check_str("replace_all/longer-than-the-input", got, long)
+    use! harness::anomaly("strings/replace", "all_longer_replacement", "a|a|long", long, got, got == long)
     return ok
 }
 
