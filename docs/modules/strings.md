@@ -2,7 +2,7 @@
 
 Every function here works on **bytes**. That is the whole design, and it is
 the thing to internalise before reading the tables: a `str` in Mire is a byte
-sequence, `strings::len` counts bytes, and `strings::char_at` returns a byte
+sequence, `strings::len` counts bytes, and `strings::char::at` returns a byte
 value even though its name suggests a character.
 
 The consequence is that text is never corrupted — a multi-byte UTF-8 sequence
@@ -41,10 +41,10 @@ number, so it can be compared, and adding one to it accidentally is easy.
 clamped rather than checked, so an out-of-range request returns the shorter
 string instead of failing — including a negative start, which clamps to zero.
 
-`char_at(s, index)` returns the **byte** at an index, as an `i64`. On ASCII
+`char::at(s, index)` returns the **byte** at an index, as an `i64`. On ASCII
 that is the character; on anything else it is one byte of a multi-byte
 sequence, and the useful values are the continuation bytes of `0x80`–`0xBF`.
-There is no `char_at` that walks codepoints.
+There is no `char::at` that walks codepoints.
 
 `repeat(s, n)` builds a string of `n` copies, and is the way to make room
 before a PAL write: `strings::repeat("\0" 256)`.
@@ -58,10 +58,10 @@ values, and is the shorter spelling.
 `copy(s)` produces an owned copy of a borrowed string. Reach for it when a
 value has to outlive the borrow it came from.
 
-`from::i64`, `from::bool` and `from::f64` render values. The float form uses
-`%g`, which is six significant digits — enough for display, and **not**
-round-trip safe. A `f64` that must come back exactly needs the explicit
-form the caller chooses, not this one.
+`from::i64`, `from::bool` and `from::f64` render values. The float form is
+the shortest text that reads back as the same number — every digit of the
+number survives the trip, so a `f64` that is written and read again comes
+back as the number it was.
 
 `to::i64` parses with `atoll`, and returns `0` for anything that is not a
 number. There is no "did it parse" answer, so a field that may be empty will

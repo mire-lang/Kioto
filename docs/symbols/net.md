@@ -6,8 +6,8 @@ TCP and UDP through the PAL. Thin bindings: the semantics are the sockets exactl
 
 | Symbol | Signature | Notes |
 | --- | --- | --- |
-| `net::PAL_SOCKET_TCP` | `PAL_SOCKET_TCP() :i32` | The two socket types, as functions rather than constants because a cons in this module would be the only one in the package. Call them; the value is not meant to be reasoned about. Socket type constants |
-| `net::PAL_SOCKET_UDP` | `PAL_SOCKET_UDP() :i32` | The protocol selectors, as functions rather than constants because a bare number in source would be a magic value with nothing to explain it. Pass the result to connect, bind or listen. |
+| `net::PAL::SOCKET::TCP` | `PAL::SOCKET::TCP() :i32` | The two socket types, as functions rather than constants because a cons in this module would be the only one in the package. Call them; the value is not meant to be reasoned about. Socket type constants |
+| `net::PAL::SOCKET::UDP` | `PAL::SOCKET::UDP() :i32` | The protocol selectors, as functions rather than constants because a bare number in source would be a magic value with nothing to explain it. Pass the result to connect, bind or listen. |
 | `net::socket` | `socket()` | ── socket ────────────────────────────────────────────────────── One end of a connection. connect for the client side, listener for the server side. |
 | `net::listener` | `listener()` | ── listener ──────────────────────────────────────────────────── The server side: bind a port, then accept or, for UDP, send and receive on the listener itself. |
 

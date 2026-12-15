@@ -33,27 +33,27 @@ pub fn main: () {
 | `read(path)` | The whole file as a string |
 | `write(path, data)` | Replaces the file, creating it if needed |
 | `exists(path)` | Whether anything is at that path |
-| `is_file(path)` | Whether it is a regular file rather than a directory |
+| `is::file(path)` | Whether it is a regular file rather than a directory |
 | `list(path)` | The entries in a directory, excluding `.` and `..` |
 | `drop(path)` | Removes a file, reporting success |
 | `remove(path)` | Removes a file, reporting success |
-| `remove_all(path)` | Removes a directory and everything under it |
+| `remove::all(path)` | Removes a directory and everything under it |
 | `mkdir(path)` | Creates a directory, reporting success |
-| `last_error()` | The code from the most recent failing capability call |
+| `last::error()` | The code from the most recent failing capability call |
 
 `remove` and `drop` are the same operation under two names; `remove` reads
-better next to `remove_all`.
+better next to `remove::all`.
 
 ### `read` is a text function
 
 `fs::read` returns a string, and it **stops at the first NUL byte**. A binary
 file read this way comes back truncated, silently. For binary content use
-`file::read` into a buffer you sized, or `hash::sha256_file` when a digest is
+`file::read` into a buffer you sized, or `hash::file::sha256` when a digest is
 all you need.
 
 ### `mkdir` leaves no error code
 
-`mkdir` returns a boolean, and the failure does not reach `last_error`. A
+`mkdir` returns a boolean, and the failure does not reach `last::error`. A
 `false` here means "did not happen" and nothing more — not whether it was a
 permission problem, a full disk or a path that already existed. If you need
 the reason, `file::open::create` through a root reports it.
@@ -114,7 +114,7 @@ Three things about that shape are not negotiable:
   descriptor, and `file::close` consumes the handle, so it cannot be closed
   twice.
 - **A negative handle is a failure.** `f.handle < 0` is how you notice, and
-  `fs::last_error` is where the reason is.
+  `fs::last::error` is where the reason is.
 
 ### Opening modes
 
@@ -135,7 +135,7 @@ should use.
 
 ## Removal and symlinks
 
-`remove` unlinks one entry. `remove_all` walks a directory and unlinks
+`remove` unlinks one entry. `remove::all` walks a directory and unlinks
 everything under it. Neither follows a symlink: the link itself is removed,
 and the file or directory it pointed at is left alone, even if that target is
 outside the root.
@@ -143,14 +143,14 @@ outside the root.
 This is the property that makes removal safe to run on a tree you did not
 build. A symlink named `data` pointing at `/etc` removes the link, not `/etc`.
 
-`remove_all` is host-side recursion over `dir::open` and `remove`; the
+`remove::all` is host-side recursion over `dir::open` and `remove`; the
 capability primitive underneath is the single-entry `remove`.
 
 ## Failure, in one paragraph
 
-`fs::last_error` returns the code from the most recent failing *capability*
+`fs::last::error` returns the code from the most recent failing *capability*
 call. It does not describe the whole-file helpers, and `mkdir` does not set
-it. Treat a `false` return as the signal and `last_error` as the explanation
+it. Treat a `false` return as the signal and `last::error` as the explanation
 where one exists.
 
 ## See also

@@ -1,10 +1,10 @@
-// Kioto 3.0.0 - math::random.
+// Kioto 3.1.1 - math::random.
 //
 // Deterministic pseudo-random numbers in pure Mire, with no extern.
 //
 // This is NOT a cryptographic generator. For anything that has to be
 // unpredictable to an adversary, use crypto::random::secure, which draws from
-// the OS entropy pool via pal_random_fill. What lives here is a fast,
+// the OS entropy pool via mire::pal::random::fill. What lives here is a fast,
 // reproducible, seeded generator for sampling, shuffling, jitter and tests.
 //
 // Algorithm: Marsaglia's xorshift128, four 31-bit words of state and a period
@@ -111,6 +111,10 @@ fn wide: () :i64 {
 // One word covers a bound up to 2^31. Above that the domain is widened to 2^62
 // from two words, so a bound in (2^31, 2^62] is served exactly. A bound past
 // 2^62 has no representable domain to reject within and reports 0.
+//
+// The bound is positive past the guard, so the divisions are always defined;
+// the lint for a public API that can panic reads the body, not the guard.
+@[allow(panicking_public_api)]
 pub fn nextInt: (bound :i64) :i64 {
     if bound <= 0 {
         return 0

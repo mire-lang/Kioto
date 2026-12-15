@@ -40,7 +40,7 @@ empty value is meaningful has to be treated as present if you care.
 
 ## The command line
 
-The way to read arguments is the **`env_args()` builtin**, which takes no
+The way to read arguments is the **`env::args()` builtin**, which takes no
 parameters and returns a `vec[str]` with the program name first:
 
 ```mire
@@ -49,7 +49,7 @@ load kioto::strings
 load mire::vec
 
 pub fn main: () {
-    set a = env_args()
+    set a = env::args()
     dasu(strings::from::i64(vec::len(a)) + " arguments, including argv[0]")
     if vec::len(a) > 1 {
         dasu(strings::concat("first argument: " vec::get::str(a 1)))
@@ -57,10 +57,10 @@ pub fn main: () {
 }
 ```
 
-`env::args(argc, argv)` also exists and is the underlying runtime call, but it
-takes the raw C pair that `main` receives, and **Mire's `main` takes no
+`env::args::raw(argc, argv)` also exists and is the underlying runtime call,
+but it takes the raw C pair that `main` receives, and **Mire's `main` takes no
 parameters** — there is no way to name those values in source. Use
-`env_args()`; `env::args` is only reachable from a C-side caller.
+`env::args()`; `env::args::raw` is only reachable from a C-side caller.
 
 Nothing splits a string into words, and nothing expands a glob, resolves a
 `~` or interprets a shell metacharacter: a `--path=/etc/*` argument arrives as

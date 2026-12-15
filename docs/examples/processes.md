@@ -28,7 +28,7 @@ it. There is no shell function in the package to reach for by mistake.
 ## Telling success from empty output
 
 `output` returns `""` both when the command failed and when it succeeded and
-printed nothing. `proc::run::last_exit` separates them.
+printed nothing. `proc::run::last::exit` separates them.
 
 ```mire
 load kioto::proc
@@ -36,7 +36,7 @@ load kioto::strings
 
 pub fn main: () {
     set out = proc::run::output("/bin/ls" ["/nonexistent"])
-    set code = proc::run::last_exit()
+    set code = proc::run::last::exit()
     if code != 0 {
         dasu("ls failed, exit " + strings::from::i64(code))
     } elif out == "" {
@@ -47,7 +47,7 @@ pub fn main: () {
 }
 ```
 
-Read `last_exit` **immediately** after the call — it reports the most recent
+Read `last::exit` **immediately** after the call — it reports the most recent
 child, so another `proc` call in between replaces it.
 
 ## stderr, and a working directory
@@ -57,8 +57,8 @@ load kioto::proc
 load kioto::strings
 
 pub fn main: () {
-    set out = proc::run::output_cwd("/usr/bin/mire" ["build" "code/main.mir"] "/srv/app" true)
-    if proc::run::last_exit() == 0 {
+    set out = proc::run::output::cwd("/usr/bin/mire" ["build" "code/main.mir"] "/srv/app" true)
+    if proc::run::last::exit() == 0 {
         dasu("build ok")
     } else {
         dasu(strings::trim(out))
@@ -66,7 +66,7 @@ pub fn main: () {
 }
 ```
 
-`output_cwd(cmd, args, cwd, merge_err)` runs the child in `cwd` and, with
+`output::cwd(cmd, args, cwd, merge_err)` runs the child in `cwd` and, with
 `merge_err` true, folds stderr into the captured text — so a build's errors
 come back in the same string as its output. With it false, stderr passes
 through to your own stderr and only stdout is captured.

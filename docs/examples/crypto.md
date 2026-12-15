@@ -36,8 +36,8 @@ load kioto::strings
 pub fn main: () {
     set path = "/tmp/kioto-demo.bin"
     fs::write(path "abc")
-    dasu("sha256: " + hash::sha256_file(path))
-    dasu("sha512: " + hash::sha512_file(path))
+    dasu("sha256: " + hash::file::sha256(path))
+    dasu("sha512: " + hash::file::sha512(path))
 }
 ```
 
@@ -100,11 +100,11 @@ to be deliberate.
 anyone holding the public key, which is what makes it useful and what a digest
 cannot do.
 
-The limitation is in the key's ownership, and it shapes the API:
+The key's ownership shapes the API:
 
-**a `SecretKey` is consumed by its first use.** Deriving the public key with
-`public()` spends it, and so does `sign()`. Deriving and signing is
-consequently two programs, or a `vec::clone` of the key.
+**a `SecretKey` is borrowed by the calls that use it.** `public()` and
+`sign()` take the key by reference, so the same key derives a public key and
+signs; only `close()` takes it by value.
 
 Deriving the public key:
 
@@ -115,29 +115,27 @@ load kioto::strings
 pub fn main: () {
     set sk = ed25519::secret::new()
     set h = sk.handle
-    set pk = ed25519::secret::public(sk)
+    set pk = ed25519::secret::public(&sk)
     dasu("secret handle " + strings::from::i64(h))
     dasu("public handle " + strings::from::i64(pk.handle))
+    ed25519::public::close(pk)
+    ed25519::secret::close(sk)
 }
 ```
 
-Reading `sk.handle` has to come first, for the reason in the section above: the
-derivation spent the key.
-
 `SecretKey` and `PublicKey` are **opaque handles**, not byte strings — they
-wrap a `pal_secret` handle and nothing else. There is no `to_bytes`, and
+wrap a `pal_secret` handle and nothing else. There is no `to::bytes`, and
 `base64::encode` will not accept one, because it takes a `vec[i64]` and these
 are structs. The one route to a string form is
-`ed25519::public::raw_b64_from_pem(path)`, which reads a PEM file, so
+`ed25519::public::raw::b64::from::pem(path)`, which reads a PEM file, so
 publishing a key means writing the PEM out first.
 
-Signing with a key that was cloned for the purpose:
+Signing with the same key:
 
 ```mire
 set sk = ed25519::secret::new()
-set sk2 = vec::clone(sk)
-set pk = ed25519::secret::public(sk2)
-set sig = ed25519::secret::sign(sk "the document")
+set pk = ed25519::secret::public(&sk)
+set sig = ed25519::secret::sign(&sk "the document")
 dasu("public key: " + base64::encode(pk))
 dasu("signature:  " + sig)
 ```
@@ -147,8 +145,8 @@ bytes** the algorithm produces, not base64, which is what
 `ed25519::public::verify(pk, msg, sig) :bool` checks in memory. A signature is
 arbitrary binary and roughly one in five contains a NUL byte, so never write
 that string to a file as text — for a signature on disk use
-`public::verify_file(pubkey_b64, data, sig)`, which takes the signature as a
-raw 64-byte file, or `verify_b64` when it arrives inline as base64. The public
+`public::verify::file(pubkey_b64, data, sig)`, which takes the signature as a
+raw 64-byte file, or `verify::b64` when it arrives inline as base64. The public
 key comes from the **secret** group, `ed25519::secret::public(sk)`, not
 `public::from_secret`.
 

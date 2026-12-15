@@ -1,5 +1,84 @@
 # kioto changelog
 
+## [3.1.1] - 2026-12-04
+
+### Changed
+- **The public names are hierarchical.** Every public function and struct of
+  the package is now spelled with `::` between the parts of its name, and no
+  public name carries an underscore: `strings::from::i64` was `from_i64`,
+  `fs::file::read` was `read_file`, and the crypto entry points say which
+  half of the key pair they belong to. The rule is mechanical — each `_` of a
+  name became `::` — so a name says which namespace it belongs to and a
+  reader can find the rest of the family by the prefix. The declarations keep
+  the `::`; the compiler normalizes a call to the dotted form it emits.
+- **A secret key is borrowed, not consumed.** `secret::public` and
+  `secret::sign` take the `SecretKey` by reference, and `public::verify`
+  takes the `PublicKey` by reference, so the same key can derive a public
+  key and sign, and a program can sign and verify in one run. Only
+  `close` consumes the handle.
+- **The status report is the version and the entry points.** `kioto::status()`
+  answers with the version and one entry point per namespace, with a one-line
+  help for each; `kioto::version()` returns the version on its own.
+- **The platform calls come from `mire::pal`.** The modules that still named
+  runtime platform symbols now reach the categories of the standard library's
+  platform layer.
+- **The categories are reached by their canonical path.** The short name of a
+  module follows the order the modules were loaded in, and this package has
+  modules of its own for `fs`, `proc` and `time`, so the path is the spelling
+  that cannot mean the wrong body.
+- **The manifest names the version it builds against.** The dependency carries
+  `mire@2.1.5-beta`, and the lockfile says which version of the standard
+  library the package was resolved against.
+- **The package allowlist names the runtime symbols Kioto reaches**, so a
+  project built in strict mode accepts the dependency without a wildcard for a
+  family that no longer exists.
+
+### Removed
+- **`kioto::net::ws`.** The WebSocket module advertised frame encode/decode
+  entry points that no runtime provides; the module is gone rather than left
+  as a load-time failure.
+
+### Fixed
+- The public surface counts in the documentation match the exported modules.
+- A stray test artefact is no longer tracked.
+
+## [3.1.0] - 2026-11-12
+
+### Added
+- **`kioto::strings` byte construction** — binary-safe constructors, so strings
+  can carry arbitrary bytes instead of stopping at the first NUL.
+- **`math::trig`** — `sin cos tan asin acos atan atan2 degrees radians`, built
+  in Mire on top of the existing float helpers.
+
+### Changed
+- **The platform layer moved into the Mire standard library.** Every module
+  that used to call the `pal_*` symbols of the runtime calls `mire::pal`
+  instead, and the runtime no longer carries a platform layer of its own. The
+  public surface of Kioto is unchanged.
+- **PAL access goes through typed handles.** `net` and `fs` no longer pass raw
+  pointers across the runtime boundary; scalar handle bridges keep ownership
+  inside the runtime.
+- **Math functions that collided with builtins moved into the `::f64`
+  namespace** (`math::trunc::f64`, `math::floor::f64`, `math::ceil::f64`,
+  `math::round::f64`, and the same names under `math::float`). This replaces
+  the earlier `_f64` suffix. `trig` gained local `floor`/`round`
+  implementations so the module does not depend on the removed `rt_math_*`
+  externs.
+- **`math/owl.toml` exports were corrected** — duplicate entries caused a
+  cyclic load; each namespace segment now maps to exactly one submodule.
+- **Stale `.gitkeep` files removed** (26) now that every module directory has
+  real sources.
+
+### Removed
+- **`kioto::json` and `kioto::toml`.** `ilogical::format` is the single owner
+  of JSON and TOML in the ecosystem. Kioto no longer ships `modules/json`,
+  `modules/toml` or their per-symbol suites, and drops the dependency on the
+  C codecs.
+- **The `kioto-fsw-empty` fixture**, a leftover empty directory.
+
+### Fixed
+- `kioto::status()` reports the real package version instead of the 2.x string.
+
 ## [3.0.0] — in development
 
 The library is being rebuilt in place. The 2.x `core/` tree, the `compat-v2`
@@ -412,14 +491,14 @@ sources are now `modules/**/*.mr` behind a single `src/mod.mr` entry point.
 
 ### Docs
 
-- **`lists::set` es el workaround correcto del bug de `vec[i64]`**: la
-  asignación por índice nativa de Avenys (`set vec at idx = val`) corrumpe
-  vectores dinámicos silenciosamente (lecturas posteriores devuelven
-  valores erróneos/desplazados). Reproducido en Avenys/Mire v3.15–3.16;
-  documentado en `avenys/docs/VEC_INDEXED_ASSIGN_BUG.md`.
-  `lists::set(list, idx, val)` enruta a `rt_lists_set_i64` (runtime C)
-  y escribe el slot correcto sin corromper. Cualquier código kioto que
-  escriba en `vec[]` por índice debe usar `lists::set`, no la sintáxis nativa.
+- **`lists::set` is the correct workaround for the `vec[i64]` bug**: Avenys's
+  native index assignment (`set vec at idx = val`) silently corrupts dynamic
+  vectors (later reads return wrong/shifted values). Reproduced on
+  Avenys/Mire v3.15–3.16 and documented in
+  `avenys/docs/VEC_INDEXED_ASSIGN_BUG.md`.
+  `lists::set(list, idx, val)` routes to `rt_lists_set_i64` (C runtime)
+  and writes the correct slot without corrupting the vector. Any kioto code
+  that writes to `vec[]` by index must use `lists::set`, not native syntax.
 
 ## [2.3.0] — 2026-07-15
 
