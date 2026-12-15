@@ -234,14 +234,36 @@ pub fn mkdirs_anomaly_empty_and_file_component: () :bool {
     return ok
 }
 
-@[test, ignore]
-pub fn list_quarantined_corrupt_vector: () :bool {
-    // Enable only after the runtime's list push is fixed. fs::list currently
-    // returns a corrupt vector and the test binary dies with SIGSEGV before
-    // the assertions can run.
+@[test]
+pub fn list_returns_the_entries_of_the_directory: () :bool {
+    // `fs::list` builds its result with a function of C that takes the vector
+    // by value and hands the same storage back (`rt_vecs_push_ptr`). The
+    // compiler used to leave the ownership of the vector with the caller as
+    // well, and the two owners freed the same allocation: the vector came
+    // back with a length of garbage, and the process died with a double
+    // free before the assertions could run.
+    //
+    // Two files, so that the length of the result is a length and not the
+    // length of a vector that happens to hold one element.
     set dir = use! harness::fixture_dir("fs/dir", "list")
     use fs::write(strings::copy(fs::path::join(dir, "a.txt")), "x")
+    use fs::write(strings::copy(fs::path::join(dir, "b.txt")), "y")
     set entries = fs::list(dir)
     use! harness::fixture_cleanup(dir)
-    return use! harness::check_i64("dir/list-len", vec::len(entries), 2)
+    set ok = true :bool mut
+    if !use! harness::check_i64("dir/list-len", vec::len(entries), 2) { set ok = false }
+    // The order of the entries is the order of the filesystem, so the names
+    // are looked for and not compared by position.
+    set found_a = false :bool mut
+    set found_b = false :bool mut
+    set index = 0 :i64 mut
+    while index < vec::len(entries) {
+        set name = vec::get::str(entries, index)
+        if name == "a.txt" { set found_a = true }
+        if name == "b.txt" { set found_b = true }
+        set index = index + 1
+    }
+    if !use! harness::check("dir/list-has-a", found_a) { set ok = false }
+    if !use! harness::check("dir/list-has-b", found_b) { set ok = false }
+    return ok
 }
