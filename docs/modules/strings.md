@@ -58,10 +58,10 @@ values, and is the shorter spelling.
 `copy(s)` produces an owned copy of a borrowed string. Reach for it when a
 value has to outlive the borrow it came from.
 
-`from::i64`, `from::bool` and `from::f64` render values. The float form uses
-`%g`, which is six significant digits — enough for display, and **not**
-round-trip safe. A `f64` that must come back exactly needs the explicit
-form the caller chooses, not this one.
+`from::i64`, `from::bool` and `from::f64` render values. The float form is
+the shortest text that reads back as the same number — every digit of the
+number survives the trip, so a `f64` that is written and read again comes
+back as the number it was.
 
 `to::i64` parses with `atoll`, and returns `0` for anything that is not a
 number. There is no "did it parse" answer, so a field that may be empty will

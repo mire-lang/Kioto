@@ -76,9 +76,9 @@ Two things to know before relying on either direction:
 - `strings::to::i64` is `atoll` with no error channel, so **anything that does
   not start with a digit parses as `0`**. Check `strings::starts::with` for a
   digit when the difference matters.
-- `strings::from::f64` prints six significant digits, `%g` style — enough to
-  show a value, not enough to read one back. Never use it to serialise a
-  number you intend to parse again.
+- `strings::from::f64` prints the shortest text that reads back as the same
+  number — every digit of the number survives the trip, so a number that is
+  written and read again comes back as the number it was.
 
 `from::bool` takes a `:bool`, not an integer, because that is what a condition
 produces.

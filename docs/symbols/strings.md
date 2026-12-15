@@ -108,7 +108,7 @@ bool(value :bool) :str
 f64(value :f64) :str
 ```
 
-Six significant digits, %g style: 3.14159265 prints as "3.14159". Enough to show a value at a glance, not enough to round-trip one, so never use it to serialise a number you intend to read back exactly.
+The shortest text that reads back as the same number: every digit of the number survives the trip. 3.14159265 prints as "3.14159265", and 1234567.0 prints as "1234567" — the text of a number can be read back and gives the number.
 
 ## `strings::to`
 
