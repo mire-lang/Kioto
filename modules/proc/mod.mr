@@ -20,7 +20,7 @@ load mire::vec
 // the descriptor. Treat one Process as one resource.
 
 pub struct Process {
-    handle :i64
+    pub handle :i64
 }
 
 // Pass this as the flags argument of run::create to block until the child

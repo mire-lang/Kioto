@@ -4,12 +4,12 @@ load kioto::net::_externs
 
 // A connected socket. Closed with net::socket::close.
 pub struct Socket {
-    handle :i64
+    pub handle :i64
 }
 
 // A bound socket waiting for peers. Closed with net::listener::close.
 pub struct Listener {
-    handle :i64
+    pub handle :i64
 }
 
 // The two socket types, as functions rather than constants because a cons in

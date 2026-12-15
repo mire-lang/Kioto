@@ -16,6 +16,16 @@ pub fn args::raw: (argc :i32, argv :ptr) :vec[str] {
     return rt_get_args(argc argv)
 }
 
+// The command line of the program, argv[0] first.
+//
+// The runtime captures the arguments when the program starts, so this is the
+// command line the program was really started with — the same list the
+// built-in `env::args()` returns, and the same one `mire::pal::env::args()`
+// reads from the platform layer.
+pub fn args: () :vec[str] {
+    return mire::pal::env::args()
+}
+
 // Working directory. The platform layer hands back a copy, so the caller owns
 // it.
 pub fn cwd: () :str {

@@ -806,4 +806,3 @@ pub fn hypot: (a :f64, b :f64) :f64 {
     set v = y / m
     return m * sqrt(u * u + v * v)
 }
-
