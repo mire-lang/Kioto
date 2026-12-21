@@ -1,5 +1,13 @@
 # kioto changelog
 
+## Unreleased
+
+### Fixed
+- **`env::args` replaces `env_args()`.** The command line now comes from `env::args()`, and the C-side entry point that takes the raw `argc`/`argv` pair is `env::args::raw`, leaving no name in the package carrying an underscore. Examples and module documentation call the builtin by its new name.
+- **Resource handles are public fields.** The handles of the channel, file, directory, socket, listener and process are public fields whose names say what they are, so a program that holds a handle can read the number behind it.
+- **Number round-trip.** Floating-point text is written with the shortest text that reads back as the same number (e.g. `3.14159265` survives the trip instead of `3.14159`).
+- **Directory listing.** `fs::list` is no longer quarantined; the test asserting the number and names of the entries is enabled again.
+
 ## [3.1.1] - 2026-12-04
 
 ### Changed
